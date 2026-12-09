@@ -1,0 +1,15 @@
+{
+  "video": "data/clips/example.mp4",
+  "roi": [[100, 300], [1180, 300], [1270, 710], [10, 710]],
+  "lines": [
+    {"id": "L1", "start": [60, 560], "end": [1220, 560]}
+  ],
+  "loops": [
+    {"id": "lan1", "polygon": [[300, 600], [600, 600], [600, 650], [300, 650]]},
+    {"id": "lan2", "polygon": [[650, 600], [950, 600], [950, 650], [650, 650]]}
+  ],
+  "model": {"weights": "yolo11n.pt", "conf": 0.3, "iou": 0.5, "imgsz": 640},
+  "window_s": 60,
+  "pcu": {"motorcycle": 0.3, "car": 1.0, "bus": 2.5, "truck": 2.5},
+  "level_thresholds": [15, 30, 50]
+}

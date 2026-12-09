@@ -6,15 +6,29 @@
 Pipeline: YOLO11 (detect) → ByteTrack → đếm qua vạch 2 chiều theo 4 lớp xe → Time Occupancy trên vòng từ ảo → phân loại trạng thái giao thông → Streamlit dashboard.
 
 ## Cấu trúc
-| Thư mục | Nội dung |
+
+```text
+its/            Mã nguồn (package): config, schema, data/, inference/, analytics/, evaluation/, tools/
+app/            Streamlit dashboard
+configs/        Config từng clip (configs/clips/<clip>.json) và bytetrack.yaml
+data/           Video, clip, dataset, Ground Truth (xem data/README.md)
+models/         Weights fine-tune (không commit, xem models/README.md)
+notebooks/      Notebook Colab, thí nghiệm
+outputs/        Kết quả chạy (không commit)
+tests/          Unit test (pytest)
+docs/           Tài liệu kỹ thuật
+```
+
+**Ai làm file nào, luồng dữ liệu đi qua module nào:** xem [docs/PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md).
+
+## Lệnh chạy (khi các task đã xong)
+
+| Việc | Lệnh |
 |---|---|
-| `src/` | Mã nguồn pipeline |
-| `configs/` | File JSON ROI, vạch đếm, vòng từ ảo |
-| `data/` | Video & dataset (không commit, xem `data/README.md`) |
-| `notebooks/` | Notebook Colab, thí nghiệm |
-| `tests/` | Unit test (pytest) |
-| `outputs/` | Kết quả chạy (không commit) |
-| `docs/` | Schema, ghi chú kỹ thuật |
+| Chọn ROI/vạch/vòng cho clip mới | `python -m its.tools.draw_roi --video data/clips/<clip>.mp4 --out configs/clips/<clip>.json` |
+| Chạy pipeline | `python -m its.inference.pipeline --config configs/clips/<clip>.json` |
+| Đánh giá với Ground Truth | `python -m its.evaluation.evaluate --pred outputs/<clip> --gt data/evaluation/<clip>` |
+| Dashboard | `streamlit run app/dashboard.py` |
 
 ## Quy ước làm việc
 - Xem [CONTRIBUTING.md](CONTRIBUTING.md): mỗi task Jira một nhánh `ITS-<số>-...`, mở PR vào `main`.

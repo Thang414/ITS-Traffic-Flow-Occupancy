@@ -5,9 +5,12 @@ venv/
 .env
 .ipynb_checkpoints/
 # Video, weights, dataset: không đưa lên repo (lưu Drive nhóm)
-data/*
-!data/.gitkeep
-!data/README.md
+# Dataset ảnh/nhãn tải về hoặc sinh ra: lưu Drive nhóm. CSV Ground Truth và metadata thì commit.
+data/vehicle_detection/images/
+data/vehicle_detection/labels/
+data/raw/**
+*.jpg
+*.png
 outputs/*
 !outputs/.gitkeep
 *.mp4
