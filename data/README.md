@@ -1,15 +1,78 @@
 # Dữ liệu
 
-Video, ảnh và dataset **không commit** (lưu Google Drive nhóm). Chỉ commit CSV nhỏ: metadata và Ground Truth.
+Video, ảnh và dataset **không commit** (nặng hàng GB, lưu Google Drive nhóm `ITS_Data/`). Repo chỉ chứa script tạo lại dữ liệu và các CSV nhỏ: nguồn, thống kê, cách chia tập, Ground Truth.
 
 | Thư mục | Nội dung | Ai chuẩn bị |
 |---|---|---|
 | `raw/videos/` | Video gốc tải về (UIT-ADrone, YouTube CCTV) | TV1 – ITS-11, ITS-12 |
-| `clips/` | Clip đã cắt ~5 phút, cùng fps/độ phân giải | TV1 – ITS-13 |
-| `vehicle_detection/` | Dataset YOLO 4 lớp: `images/`, `labels/`, `data.yaml` | TV2 – ITS-14, ITS-15 |
+| `raw/kaggle/` | Dataset ảnh gốc tải từ Kaggle | TV2 – ITS-14 |
+| `clips/` | Clip đã cắt 5 phút, 30 fps, 1280×720 | TV1 – ITS-13 |
+| `vehicle_detection/` | Dataset YOLO 4 lớp: `images/`, `labels/`, `data.yaml` | TV2 – ITS-15 |
 | `evaluation/<clip>/` | `counts_ground_truth.csv`, `occupancy_ground_truth.csv` | ITS-45..49 |
-| `metadata/` | `sources.csv` (nguồn, license từng clip) + các file mẫu `*.example.csv` | TV1 |
+| `metadata/` | `sources.csv` (nguồn từng clip), `dataset_stats.csv`, `dataset_split.csv`, các file mẫu `*.example.csv` | TV1, TV2 |
 
-- Tên clip viết thường, không dấu: `cctv_vang`, `cctv_dong`, `drone_caodiem`... Tên clip = tên config `configs/clips/<clip>.json` = thư mục `evaluation/<clip>/` = `outputs/<clip>/`.
-- Định dạng CSV Ground Truth: xem các file `metadata/*.example.csv`. Đếm theo cửa sổ 60 giây, theo vạch và hướng.
-- Mọi clip phải có một dòng trong `metadata/sources.csv` (nguồn, link, license) trước khi dùng.
+## Cách lấy dữ liệu
+
+**Cách nhanh:** tải thư mục `ITS_Data/` trên Drive nhóm, chép `clips/` và `vehicle_detection/` vào `data/`.
+
+**Tạo lại từ nguồn gốc** (cần `ffmpeg` trong PATH; Windows: `winget install Gyan.FFmpeg`):
+
+```bash
+# Clip đánh giá: tự tải từ Google Drive / YouTube theo sources.csv rồi cắt, chuẩn hóa
+python -m its.data.cut_clips --sources data/metadata/sources.csv
+
+# Dataset ảnh: cần tài khoản Kaggle + token (kaggle.com > Settings > API > Create New Token)
+pip install kaggle six
+kaggle datasets download -d duongtran1909/vietnamese-vehicles-dataset -p data/raw/kaggle/vietnamese_vehicles --unzip
+python -m its.data.prepare_dataset --src data/raw/kaggle/vietnamese_vehicles
+
+# Kiểm tra camera có đứng yên (trước khi chọn video mới)
+python -m its.data.check_stability data/raw/videos/*.mp4
+```
+
+## 1. Video giao thông (đếm lưu lượng, độ chiếm dụng, Ground Truth)
+
+Quy tắc chọn clip: **camera phải đứng yên** (vạch đếm và vòng từ ảo vẽ cố định trên khung hình). Chạy `check_stability`: độ trôi ≤ 20 px trên khung rộng 960 px (≈2%) và xoay ≤ 1°. Clip 5 phút liền, không có đoạn cắt cảnh, không có bbox/chữ vẽ sẵn che xe.
+
+Mọi clip phải có 1 dòng trong [`metadata/sources.csv`](metadata/sources.csv) trước khi dùng. Tên clip viết thường, không dấu. Tên clip = tên config `configs/clips/<clip>.json` = thư mục `evaluation/<clip>/` = `outputs/<clip>/`.
+
+### Data card UIT-ADrone (ITS-11)
+
+- Nguồn: [UIT-Together](https://uit-together.github.io/datasets/UIT-ADrone), thư mục Google Drive công khai, không cần đăng ký. Không ghi license riêng; khi dùng phải trích dẫn: T. M. Tran, T. N. Vu, T. V. Nguyen, K. Nguyen, "UIT-ADrone: A Novel Drone Dataset for Traffic Anomaly Detection", IEEE JSTARS, 2023, doi:10.1109/JSTARS.2023.3285905.
+- Toàn bộ: 51 video, khoảng 6,5 giờ, quay bằng DJI Mavic Mini 2 ở độ cao 50–70 m, các vòng xoay ở TP.HCM, rất nhiều xe máy. Khoảng 4 MB/giây video (cả bộ ~90 GB) nên chỉ tải video cần dùng.
+- Kèm nhãn bbox định dạng COCO (`train.json`, `test.json`) cho bài toán phát hiện bất thường; dự án không dùng nhãn này.
+
+| Video | Thời lượng | FPS | Độ phân giải | Cảnh | Camera | Dùng |
+|---|---|---|---|---|---|---|
+| `DJI_0065.MP4` | 5:18 | 29,97 | 1920×1080 | Vòng xoay đường lớn, xe máy + ô tô + buýt, nhìn thẳng xuống | Trôi 19 px, xoay 0,5° → **đạt** | ✅ clip `drone_vongxoay` |
+| `50m_90d_morning_16_3.MP4` | 6:21 | 29,97 | 1920×1080 | Vòng xoay nhỏ trong làng ĐHQG, xe thưa | Xoay 2,6° → không đạt | ❌ |
+| `70m_90d_morning_4_3.MP4` | 3:17 | 29,97 | 1920×1080 | Vòng xoay nhỏ, có xe buýt | Drone quay vòng (173°) → không đạt | ❌ |
+
+Các video `DJI_00xx` còn lại cùng cảnh vòng xoay lớn; muốn thêm clip thì tải và chạy `check_stability` trước.
+
+### Video CCTV YouTube (ITS-12)
+
+Camera cố định đặt cao nhìn chéo xuống, đúng góc của hệ thống giám sát thật. Mỗi clip ghi URL, kênh, mốc cắt trong `sources.csv`; `cut_clips` chỉ tải đúng đoạn 5 phút cần dùng. Video YouTube thuộc bản quyền kênh đăng: chỉ dùng cho học tập, ghi nguồn, không phát hành lại.
+
+## 2. Dataset ảnh để fine-tune YOLO (ITS-14, ITS-15)
+
+Nguồn: Kaggle [`duongtran1909/vietnamese-vehicles-dataset`](https://www.kaggle.com/datasets/duongtran1909/vietnamese-vehicles-dataset), license **CC0**, 4 GB. Ảnh camera giao thông TP.HCM (25 camera `cam_01..cam_25`) cộng vài nguồn Roboflow, ngày và đêm, nhãn YOLO có sẵn.
+
+- Nhãn gốc 8 lớp: 0–3 ban ngày, 4–7 ban đêm, cùng thứ tự motorbike, car, bus (xe khách), truck. `prepare_dataset` đổi về 4 lớp của dự án bằng `id % 4`.
+- Đã xét và **bỏ** bộ Kaggle `zoanhy/traffic-vechicle-detection-soict-2024-dataset`: phần train trùng 100% camera `cam_01..cam_10` của bộ trên, phần test không có nhãn.
+- Một số ảnh Roboflow là bản tăng cường của cùng một khung hình; `prepare_dataset` gom chúng theo video gốc nên không rơi vào hai tập khác nhau.
+- Có 118 ảnh đêm ở Helsinki (`Night-Traffic--Helsinki-Timelapse-`) lẫn trong bộ; số ít, đang nằm ở tập val.
+
+**Chia tập theo camera/video, không chia ngẫu nhiên theo ảnh.** Ảnh cùng một camera gần như giống nhau; chia theo ảnh thì tập test "đã thấy" camera lúc train và mAP sẽ đẹp giả. Danh sách camera của từng tập: [`metadata/dataset_split.csv`](metadata/dataset_split.csv). Thống kê: [`metadata/dataset_stats.csv`](metadata/dataset_stats.csv).
+
+| Tập | Ảnh | motorcycle | car | bus | truck |
+|---|---|---|---|---|---|
+| train | 34 359 | 178 857 | 71 675 | 7 044 | 13 571 |
+| val | 6 878 | 18 119 | 12 141 | 896 | 4 804 |
+| test | 8 033 | 38 517 | 11 990 | 3 247 | 6 060 |
+
+Lớp bus và truck ít hơn xe máy hàng chục lần, cần để ý khi đánh giá theo từng lớp.
+
+## Ground Truth
+
+Định dạng CSV: xem các file `metadata/*.example.csv`. Đếm theo cửa sổ 60 giây, theo vạch và hướng.
