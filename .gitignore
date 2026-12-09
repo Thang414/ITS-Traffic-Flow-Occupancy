@@ -1,0 +1,19 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+.ipynb_checkpoints/
+# Video, weights, dataset: không đưa lên repo (lưu Drive nhóm)
+data/*
+!data/.gitkeep
+!data/README.md
+outputs/*
+!outputs/.gitkeep
+*.mp4
+*.avi
+*.mov
+*.pt
+*.onnx
+*.zip
+runs/
