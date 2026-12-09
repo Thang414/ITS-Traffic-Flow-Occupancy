@@ -1,0 +1,3 @@
+window_start_s,line_id,direction,motorcycle,car,bus,truck,counter
+0,L1,in,42,6,0,1,TV1
+0,L1,out,38,5,1,0,TV1
