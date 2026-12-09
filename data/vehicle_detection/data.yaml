@@ -1,0 +1,10 @@
+# Sinh bởi python -m its.data.prepare_dataset
+train: images/train
+val: images/val
+test: images/test
+nc: 4
+names:
+  0: motorcycle
+  1: car
+  2: bus
+  3: truck

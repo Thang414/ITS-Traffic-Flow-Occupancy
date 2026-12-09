@@ -4,3 +4,6 @@ supervision==0.33.1
 opencv-python-headless==5.1.0.95
 pandas==3.1.2
 streamlit==1.68.0
+# Tải dữ liệu (its.data.cut_clips)
+gdown==6.5.2
+yt-dlp==2026.12.6

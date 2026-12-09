@@ -21,8 +21,9 @@ video (data/clips/<clip>.mp4) + config (configs/clips/<clip>.json)
 | `its/classes.py`, `its/paths.py` | 4 lớp xe, đường dẫn mặc định | – | Leader (đã xong) |
 | `its/config.py` | Đọc + kiểm tra config clip | ITS-17 | Leader (đã xong) |
 | `its/schema.py` | Cột của các file CSV đầu ra | ITS-18 | Leader (đã xong) |
-| `its/data/cut_clips.py` | Cắt clip bằng ffmpeg | ITS-13 | TV1 |
-| `its/data/prepare_dataset.py` | Gộp nhãn 4 lớp, chia tập | ITS-15 | TV2 |
+| `its/data/check_stability.py` | Kiểm tra camera đứng yên | ITS-11 | TV1 |
+| `its/data/cut_clips.py` | Tải nguồn + cắt clip bằng ffmpeg | ITS-12, ITS-13 | TV1 |
+| `its/data/prepare_dataset.py` | Gộp nhãn 4 lớp, chia tập theo camera, thống kê | ITS-14, ITS-15 | TV2 |
 | `its/data/download_demo.py` | Tải clip demo + weights | ITS-66 | TV1 |
 | `its/inference/video.py` | Đọc video | ITS-19 | TV3 |
 | `its/inference/detector.py` | Bọc YOLO | ITS-20 | TV2 |
