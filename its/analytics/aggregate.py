@@ -7,12 +7,32 @@ from bisect import bisect_right
 
 import pandas as pd
 
+from its.classes import CLASSES
 from its.config import Config
 from its.schema import LEVELS
 
 
 def flow_per_window(events: pd.DataFrame, window_s: int, pcu: dict[str, float]) -> pd.DataFrame:
-    raise NotImplementedError("ITS-33")
+    """events theo cột của CountEvent -> mỗi cửa sổ [k*window_s, (k+1)*window_s) một dòng, cột:
+    window_start_s, motorcycle, car, bus, truck, flow_total, flow_pcu.
+
+    Đếm mọi lần cắt vạch, cộng cả 2 hướng; flow_pcu = tổng (số xe lớp c x pcu[c]), hệ số lấy từ config.
+    Chỉ trả cửa sổ có xe; cửa sổ trống (0 xe) do summarize (ITS-34) điền theo độ dài video.
+    """
+    cols = ["window_start_s", *CLASSES, "flow_total", "flow_pcu"]
+    if window_s <= 0:
+        raise ValueError("window_s phải > 0")
+    if events.empty:
+        return pd.DataFrame(columns=cols)
+    unknown = set(events["cls"]) - set(CLASSES)
+    if unknown:
+        raise ValueError(f"lớp không hợp lệ trong events: {sorted(unknown)}")
+    window = (events["time_s"] // window_s * window_s).rename("window_start_s")
+    out = pd.crosstab(window, events["cls"]).reindex(columns=list(CLASSES), fill_value=0).reset_index()
+    out.columns.name = None
+    out["flow_total"] = out[list(CLASSES)].sum(axis=1)
+    out["flow_pcu"] = sum(out[c] * pcu[c] for c in CLASSES).round(2)
+    return out[cols]
 
 
 def classify_level(occupancy_pct: float, thresholds: list[float]) -> str:
