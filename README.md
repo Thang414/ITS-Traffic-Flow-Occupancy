@@ -29,6 +29,7 @@ docs/           Tài liệu kỹ thuật
 | Tạo dataset YOLO 4 lớp | `python -m its.data.prepare_dataset --src data/raw/kaggle/vietnamese_vehicles` |
 | Chọn ROI/vạch/vòng cho clip mới | `python -m its.tools.draw_roi --video data/clips/<clip>.mp4 --out configs/clips/<clip>.json` |
 | Chạy pipeline | `python -m its.inference.pipeline --config configs/clips/<clip>.json` |
+| Tổng hợp lại summary từ events.csv + loops.csv | `python -m its.analytics.aggregate --config configs/clips/<clip>.json --run outputs/<clip>` |
 | Đánh giá với Ground Truth | `python -m its.evaluation.evaluate --pred outputs/<clip> --gt data/evaluation/<clip>` |
 | Dashboard | `streamlit run app/dashboard.py` |
 

@@ -1,15 +1,20 @@
 """ITS-33 (lưu lượng/PCU), ITS-34 (tổng hợp), ITS-35 (phân loại trạng thái) | Leader
 Gộp events.csv + occupancy thành summary.csv theo cửa sổ window_s (cột: its.schema.MinuteSummary).
+Lệnh: python -m its.analytics.aggregate --config configs/clips/<clip>.json --run outputs/<clip>
+      (đọc events.csv, loops.csv trong --run; ghi summary.csv, summary.json cùng chỗ)
 """
 
+import argparse
 import math
 from bisect import bisect_right
+from pathlib import Path
 
 import pandas as pd
 
 from its.classes import CLASSES
-from its.config import Config
-from its.schema import LEVELS
+from its.config import Config, load_config
+from its.inference.occupancy import time_occupancy
+from its.schema import LEVELS, CountEvent, LoopState, MinuteSummary, columns
 
 
 def flow_per_window(events: pd.DataFrame, window_s: int, pcu: dict[str, float]) -> pd.DataFrame:
@@ -50,4 +55,44 @@ def classify_level(occupancy_pct: float, thresholds: list[float]) -> str:
 
 
 def summarize(events: pd.DataFrame, occupancy: pd.DataFrame, cfg: Config) -> pd.DataFrame:
-    raise NotImplementedError("ITS-34")
+    """events (cột CountEvent) + occupancy (kết quả time_occupancy) -> bảng cột MinuteSummary, mỗi cửa sổ 1 dòng.
+
+    Trục thời gian lấy theo occupancy (vòng từ có trạng thái ở mọi frame nên phủ hết video): cửa sổ không có xe
+    vẫn có dòng với lưu lượng 0. occupancy_pct = trung bình các vòng từ; level theo cfg.level_thresholds.
+    """
+    if occupancy.empty:
+        raise ValueError("occupancy rỗng: cần ít nhất 1 vòng từ và 1 frame")
+    occ = occupancy.groupby("window_start_s")["occupancy_pct"].mean().round(2)
+    flow = flow_per_window(events, cfg.window_s, cfg.pcu).set_index("window_start_s")
+    extra = sorted(set(flow.index) - set(occ.index))
+    if extra:
+        raise ValueError(f"có xe ở cửa sổ không có dữ liệu vòng từ: {extra}")
+    out = flow.reindex(occ.index, fill_value=0).rename_axis("window_start_s").reset_index()
+    out[list(CLASSES) + ["flow_total"]] = out[list(CLASSES) + ["flow_total"]].astype(int)
+    out["flow_pcu"] = out["flow_pcu"].astype(float)
+    out["occupancy_pct"] = occ.to_numpy()
+    out["level"] = [classify_level(x, cfg.level_thresholds) for x in out["occupancy_pct"]]
+    return out[columns(MinuteSummary)]
+
+
+def run(config_path: Path, run_dir: Path) -> pd.DataFrame:
+    """Đọc events.csv, loops.csv trong run_dir, ghi summary.csv và summary.json."""
+    cfg = load_config(config_path)
+    events = pd.read_csv(run_dir / "events.csv", usecols=columns(CountEvent))
+    states = pd.read_csv(run_dir / "loops.csv", usecols=columns(LoopState))
+    summary = summarize(events, time_occupancy(states, cfg.window_s), cfg)
+    summary.to_csv(run_dir / "summary.csv", index=False, encoding="utf-8")
+    summary.to_json(run_dir / "summary.json", orient="records", force_ascii=False, indent=2)
+    return summary
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--config", type=Path, required=True)
+    ap.add_argument("--run", type=Path, required=True, help="Thư mục outputs/<clip> có events.csv, loops.csv")
+    a = ap.parse_args()
+    print(run(a.config, a.run).to_string(index=False))
+
+
+if __name__ == "__main__":
+    main()
