@@ -1,2 +1,3 @@
 clip,source,url_or_path,license,start,duration_s,fps,resolution,note
-drone_vongxoay,UIT-ADrone (DJI_0065.MP4),https://drive.google.com/file/d/1jmgGyXhNHLOW01jtXqDWFkBTVGUQukRl/view,"Dùng cho nghiên cứu, trích dẫn bài báo UIT-ADrone (IEEE JSTARS 2023)",00:00:05,300,30,1280x720,"Drone 50-70 m nhìn thẳng xuống vòng xoay TP.HCM, xe máy đông; trôi ≤2% khung"
+cctv_caotoc,YouTube – kênh STRAMS,https://www.youtube.com/watch?v=QuUxHIVUoaY,"Bản quyền kênh STRAMS; video đăng cho mục đích nhận diện và theo vết, dùng học tập, ghi nguồn",00:05:00,300,30,1280x720,"Đường cao tốc nhìn từ trên cao, xe thưa, chủ yếu ô tô"
+cctv_nga4_phugiao,YouTube – kênh Hai anh em,https://www.youtube.com/watch?v=fFJs9EbyA9U,"Bản quyền kênh đăng; dùng học tập, ghi nguồn, không phát hành lại",00:02:00,300,30,1280x720,"Camera IP cố định ngã tư ĐT741 – Tô Lộc (Phú Giáo, Bình Dương), xe máy + xe tải"

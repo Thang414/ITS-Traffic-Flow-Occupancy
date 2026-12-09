@@ -44,13 +44,20 @@ Mọi clip phải có 1 dòng trong [`metadata/sources.csv`](metadata/sources.cs
 
 | Video | Thời lượng | FPS | Độ phân giải | Cảnh | Camera | Dùng |
 |---|---|---|---|---|---|---|
-| `DJI_0065.MP4` | 5:18 | 29,97 | 1920×1080 | Vòng xoay đường lớn, xe máy + ô tô + buýt, nhìn thẳng xuống | Trôi 19 px, xoay 0,5° → **đạt** | ✅ clip `drone_vongxoay` |
+| `DJI_0065.MP4` | 5:18 | 29,97 | 1920×1080 | Vòng xoay đường lớn, xe máy + ô tô + buýt, nhìn thẳng xuống | Trôi 19 px, xoay 0,5° → đạt | ❌ xem dưới |
 | `50m_90d_morning_16_3.MP4` | 6:21 | 29,97 | 1920×1080 | Vòng xoay nhỏ trong làng ĐHQG, xe thưa | Xoay 2,6° → không đạt | ❌ |
 | `70m_90d_morning_4_3.MP4` | 3:17 | 29,97 | 1920×1080 | Vòng xoay nhỏ, có xe buýt | Drone quay vòng (173°) → không đạt | ❌ |
 
-Các video `DJI_00xx` còn lại cùng cảnh vòng xoay lớn; muốn thêm clip thì tải và chạy `check_stability` trước.
+**Kết luận: không dùng UIT-ADrone cho đánh giá.** YOLO11n/11s pretrained COCO gần như không phát hiện được xe nhìn thẳng từ trên xuống (nhận xe máy thành person, airplane, broccoli), và dataset fine-tune là ảnh CCTV góc nghiêng nên cũng không bù được. Dự án đánh giá trên camera cố định góc nghiêng, đúng loại camera của hệ thống giám sát giao thông thật.
 
-### Video CCTV YouTube (ITS-12)
+### Video CCTV YouTube (ITS-12) – bộ clip đánh giá
+
+| Clip | Nguồn | Đoạn cắt | Cảnh | Camera | YOLO11n pretrained (xe/frame) |
+|---|---|---|---|---|---|
+| `cctv_caotoc` | [STRAMS](https://www.youtube.com/watch?v=QuUxHIVUoaY) | 05:00 + 300 s | Cao tốc nhìn từ trên cao, xe thưa | Trôi 2,6 px, xoay 0,1° | ô tô 1,3; tải 0,4 |
+| `cctv_nga4_phugiao` | [Camera ngã tư ĐT741 – Tô Lộc](https://www.youtube.com/watch?v=fFJs9EbyA9U) | 02:00 + 300 s | Ngã tư tỉnh lộ, xe máy + nhiều xe tải, có đèn đỏ (xe dồn hàng) | Trôi 0,2 px | ô tô 4,8; tải 2,1; xe máy 0,7; buýt 0,3 |
+
+Đã xét và loại: các video đường Nguyễn Trãi của STRAMS (đã vẽ sẵn bbox/số đếm lên hình), video Hoàng Minh Giám (camera lia chậm), các video quay tay/dashcam/tổng hợp nhiều cảnh.
 
 Camera cố định đặt cao nhìn chéo xuống, đúng góc của hệ thống giám sát thật. Mỗi clip ghi URL, kênh, mốc cắt trong `sources.csv`; `cut_clips` chỉ tải đúng đoạn 5 phút cần dùng. Video YouTube thuộc bản quyền kênh đăng: chỉ dùng cho học tập, ghi nguồn, không phát hành lại.
 
