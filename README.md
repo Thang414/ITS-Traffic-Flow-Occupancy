@@ -17,7 +17,7 @@ Pipeline: YOLO11 (detect) → ByteTrack → đếm qua vạch 2 chiều theo 4 l
 | `docs/` | Schema, ghi chú kỹ thuật |
 
 ## Quy ước làm việc
-- Mỗi task Jira một nhánh: `ITS-<số>-mo-ta-ngan`, mở PR vào `main`.
+- Xem [CONTRIBUTING.md](CONTRIBUTING.md): mỗi task Jira một nhánh `ITS-<số>-...`, mở PR vào `main`.
 - Ghi mã task trong commit, ví dụ `ITS-27: đếm 2 chiều`.
 - Không commit video, weights (`*.pt`), dataset.
 
