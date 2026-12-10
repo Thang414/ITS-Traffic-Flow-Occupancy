@@ -49,7 +49,9 @@ def coco_view(dataset_dir: Path, out_dir: Path, coco_names: dict[int, str], spli
     names = "\n".join(f"  {i}: {n}" for i, n in sorted(coco_names.items()))
     yaml = out_dir / "data.yaml"
     root = out_dir.resolve().as_posix()
-    yaml.write_text(f"path: {root}\n{split}: images/{split}\nval: images/{split}\nnames:\n{names}\n")
+    # ultralytics bắt buộc có train và val dù chỉ chấm 1 tập
+    sub = f"images/{split}"
+    yaml.write_text(f"path: {root}\ntrain: {sub}\nval: {sub}\ntest: {sub}\nnames:\n{names}\n")
     return yaml
 
 

@@ -26,6 +26,7 @@ def test_coco_view_tao_nhan_va_yaml(tmp_path):
     assert (tmp_path / "view" / "labels" / "test" / "a.txt").read_text() == "3 0.5 0.5 0.1 0.1\n"
     assert (tmp_path / "view" / "images" / "test" / "a.jpg").exists()
     assert "3: motorcycle" in yaml.read_text()
+    assert "train: images/test" in yaml.read_text()  # ultralytics bắt buộc khoá train
     coco_view(ds, tmp_path / "view", {2: "car", 3: "motorcycle"})  # chạy lại không lỗi
 
 
