@@ -67,13 +67,16 @@ def assign_splits(groups: dict[str, int], night: set[str], seed: int = 0) -> dic
 
 
 def place(src: Path, dst: Path) -> None:
-    """Hard link nếu cùng ổ (không tốn thêm dung lượng), không được thì copy."""
-    if dst.exists():
+    """Hard link nếu cùng ổ, khác ổ thì symlink (Kaggle: input chỉ đọc và chép rất chậm), cuối cùng mới copy."""
+    if dst.exists() or dst.is_symlink():
         dst.unlink()
     try:
         os.link(src, dst)
     except OSError:
-        shutil.copy2(src, dst)
+        try:
+            os.symlink(src.resolve(), dst)
+        except OSError:  # Windows không có quyền tạo symlink
+            shutil.copy2(src, dst)
 
 
 def prepare(src_root: Path, out: Path = DATASET_DIR, meta_dir: Path = DATA_DIR / "metadata", seed: int = 0) -> dict:
