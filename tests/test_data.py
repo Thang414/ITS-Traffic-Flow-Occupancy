@@ -5,9 +5,10 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from its.data import prepare_dataset
 from its.data.check_stability import MAX_SHIFT_PX, camera_motion
 from its.data.cut_clips import drive_id, ffmpeg_cmd, to_seconds
-from its.data.prepare_dataset import assign_splits, group_of, prepare, remap
+from its.data.prepare_dataset import assign_splits, group_of, place, prepare, remap
 
 
 def test_to_seconds():
@@ -81,6 +82,20 @@ def _video(path: Path, shifts: list[int]) -> Path:
         w.write(np.roll(base, dx, axis=1))
     w.release()
     return path
+
+
+def test_place_khac_o_van_co_file(tmp_path, monkeypatch):
+    # Kaggle: input và working khác ổ nên hard link lỗi -> phải ra symlink (hoặc copy trên Windows)
+    def no_link(src, dst):
+        raise OSError("cross-device link")
+
+    monkeypatch.setattr(prepare_dataset.os, "link", no_link)
+    src, dst = tmp_path / "a.jpg", tmp_path / "out" / "a.jpg"
+    src.write_bytes(b"img")
+    dst.parent.mkdir()
+    place(src, dst)
+    place(src, dst)  # chạy lại ghi đè được
+    assert dst.read_bytes() == b"img"
 
 
 def test_camera_motion_static_vs_moving(tmp_path):
