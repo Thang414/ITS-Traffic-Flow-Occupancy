@@ -44,13 +44,43 @@ Mọi clip phải có 1 dòng trong [`metadata/sources.csv`](metadata/sources.cs
 
 | Video | Thời lượng | FPS | Độ phân giải | Cảnh | Camera | Dùng |
 |---|---|---|---|---|---|---|
-| `DJI_0065.MP4` | 5:18 | 29,97 | 1920×1080 | Vòng xoay đường lớn, xe máy + ô tô + buýt, nhìn thẳng xuống | Trôi 19 px, xoay 0,5° → **đạt** | ✅ clip `drone_vongxoay` |
+| `DJI_0065.MP4` | 5:18 | 29,97 | 1920×1080 | Vòng xoay đường lớn, xe máy + ô tô + buýt, nhìn thẳng xuống | Trôi 19 px, xoay 0,5° → đạt | ❌ xem dưới |
 | `50m_90d_morning_16_3.MP4` | 6:21 | 29,97 | 1920×1080 | Vòng xoay nhỏ trong làng ĐHQG, xe thưa | Xoay 2,6° → không đạt | ❌ |
 | `70m_90d_morning_4_3.MP4` | 3:17 | 29,97 | 1920×1080 | Vòng xoay nhỏ, có xe buýt | Drone quay vòng (173°) → không đạt | ❌ |
 
-Các video `DJI_00xx` còn lại cùng cảnh vòng xoay lớn; muốn thêm clip thì tải và chạy `check_stability` trước.
+**Kết luận: không dùng UIT-ADrone cho đánh giá.** YOLO11n/11s pretrained COCO gần như không phát hiện được xe nhìn thẳng từ trên xuống (nhận xe máy thành person, airplane, broccoli), và dataset fine-tune là ảnh CCTV góc nghiêng nên cũng không bù được. Dự án đánh giá trên camera cố định góc nghiêng, đúng loại camera của hệ thống giám sát giao thông thật.
 
-### Video CCTV YouTube (ITS-12)
+### Video CCTV YouTube (ITS-12) – bộ clip đánh giá phụ
+
+| Clip | Nguồn | Đoạn cắt | Cảnh | Camera | YOLO11n pretrained (xe/frame) |
+|---|---|---|---|---|---|
+| `cctv_caotoc` | [STRAMS](https://www.youtube.com/watch?v=QuUxHIVUoaY) | 05:00 + 300 s | Cao tốc nhìn từ trên cao, xe thưa | Trôi 2,6 px, xoay 0,1° | ô tô 1,3; tải 0,4 |
+| `cctv_nga4_phugiao` | [Camera ngã tư ĐT741 – Tô Lộc](https://www.youtube.com/watch?v=fFJs9EbyA9U) | 02:00 + 300 s | Ngã tư tỉnh lộ, xe máy + nhiều xe tải, có đèn đỏ (xe dồn hàng) | Trôi 0,2 px | ô tô 4,8; tải 2,1; xe máy 0,7; buýt 0,3 |
+| `cctv_duongtrencao_hn` | [STRAMS](https://www.youtube.com/watch?v=KnZLJteH6Kc) | 01:00 + 300 s | Đường trên cao Hà Nội, mật độ trung bình | Trôi 1,2 px | ô tô 3,6; tải 0,6; buýt 0,3 |
+
+### Camera giao thông Đắk Lắk (ITS-12) – bộ clip đánh giá chính
+
+Nguồn: danh sách camera của cổng Phản ánh hiện trường tỉnh Đắk Lắk (`citizen-api.daklak.gov.vn/api/APIPAHT/ds_Camera`), 20 camera AI tại các ngã tư Buôn Ma Thuột, 19 camera xem được (10/12/2026). Camera 1920×1080 cố định, góc nghiêng, nhiều xe máy: YOLO11n pretrained nhận được ngay. Luồng là RTSP có kèm tài khoản camera: **không ghi link RTSP vào repo**, chỉ lưu clip đã quay lên Drive nhóm.
+
+| Clip | Camera | Quay lúc | Thời lượng | Camera | YOLO11n pretrained (xe/frame) |
+|---|---|---|---|---|---|
+| `cctv_dl_dinhtienhoang` | Đinh Tiên Hoàng – Nguyễn Tất Thành | 07:37 (cao điểm) | 240 s (cắt từ 267 s ghép 5 đoạn) | Trôi 0,2 px | ô tô 10,8; xe máy 9,6; tải 0,4 |
+| `cctv_dl_ymoan` | Y Moan – Đồng Khởi | 07:48 (cao điểm) | 240 s (cắt từ 243 s ghép 5 đoạn) | Trôi 0,2 px | ô tô 5,4; xe máy 1,8; tải 0,6 |
+| `cctv_dl_phanhuychu` | Phan Huy Chú – 30/4 | 07:42 (cao điểm) | 300 s, liền | Trôi 0,3 px | ô tô 2,8; xe máy 1,4; tải 0,6 |
+
+Lưu ý khi dùng: luồng RTSP tự ngắt sau 10–80 giây, nên 2 clip là ghép nhiều đoạn, mỗi chỗ nối mất khoảng 15 giây thực tế. Ground Truth đếm trên chính clip đã ghép nên không lệch, nhưng xe đi ngang đúng chỗ nối có thể bị cắt nửa chừng. Luồng báo 60 fps nhưng thực tế dao động 13–25 fps. Bộ lọc `fps=30` của ffmpeg tính theo timestamp nên clip 30 fps vẫn đúng thời gian thật (lặp khung, không kéo dài); occupancy tính theo giây nên không lệch. Clip ghép được cắt về số phút chẵn (240 s): cửa sổ cuối chỉ vài giây sẽ cho occupancy vô nghĩa (clip 243 s từng ra cửa sổ 3 s bị xếp "Ùn tắc"). Không mở nhiều kết nối cùng lúc tới máy chủ camera: nó ngắt luồng sau vài giây.
+
+Chạy thử (10/12/2026, script tạm vì pipeline ITS-29 chưa có: YOLO11n pretrained + ByteTrack + `LineZone` của supervision, vòng từ `loop_states` của ITS-31, tổng hợp bằng `its.analytics.aggregate`). Config vạch đếm và vòng ảo ở `configs/clips/cctv_dl_*.json` (vẽ tay, TV4 có thể vẽ lại bằng `draw_roi`):
+
+| Clip | Xe qua vạch (vào / ra) | Occupancy theo phút (%) | Mức |
+|---|---|---|---|
+| `cctv_dl_dinhtienhoang` | 74 / 52 | 15,9 · 9,9 · 21,1 · 16,3 | Trung bình, 1 phút Thông thoáng |
+| `cctv_dl_ymoan` | 60 / 49 | 9,4 · 7,8 · 7,9 · 23,3 | Thông thoáng, phút cuối Trung bình |
+| `cctv_dl_phanhuychu` | 16 / 22 | 5,7 · 7,8 · 4,7 · 11,3 · 9,1 | Thông thoáng |
+
+Hạn chế đã thấy: ở `cctv_dl_phanhuychu`, nhóm xe máy chờ đèn sát camera (to, che nhau, hình mờ khói) bị YOLO11n pretrained bỏ sót, nên số đếm thấp hơn thực tế; fine-tune (ITS-14/15) để bù phần này. Ở cả 3 clip chưa có mức "Đông đúc"/"Ùn tắc" vì quay lúc 07:37–07:53, nên cần quay thêm giờ cao điểm chiều nếu muốn đủ 4 mức.
+
+Đã xét và loại: các video đường Nguyễn Trãi của STRAMS (đã vẽ sẵn bbox/số đếm lên hình), video Hoàng Minh Giám (camera lia chậm), các video quay tay/dashcam/tổng hợp nhiều cảnh.
 
 Camera cố định đặt cao nhìn chéo xuống, đúng góc của hệ thống giám sát thật. Mỗi clip ghi URL, kênh, mốc cắt trong `sources.csv`; `cut_clips` chỉ tải đúng đoạn 5 phút cần dùng. Video YouTube thuộc bản quyền kênh đăng: chỉ dùng cho học tập, ghi nguồn, không phát hành lại.
 
