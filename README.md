@@ -43,6 +43,8 @@ docs/           Tài liệu kỹ thuật
 py -3.11 -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements-dev.txt
+:: Máy có GPU NVIDIA: thay torch CPU bằng bản CUDA (chạy YOLO nhanh ~5 lần)
+pip install --force-reinstall --no-deps torch==2.15.0 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cu134
 ruff check .
 pytest -q
 ```

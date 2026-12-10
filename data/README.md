@@ -64,11 +64,21 @@ Nguồn: danh sách camera của cổng Phản ánh hiện trường tỉnh Đ�
 
 | Clip | Camera | Quay lúc | Thời lượng | Camera | YOLO11n pretrained (xe/frame) |
 |---|---|---|---|---|---|
-| `cctv_dl_dinhtienhoang` | Đinh Tiên Hoàng – Nguyễn Tất Thành | 07:37 (cao điểm) | 267 s, ghép 5 đoạn | Trôi 0,2 px | ô tô 10,8; xe máy 9,6; tải 0,4 |
-| `cctv_dl_ymoan` | Y Moan – Đồng Khởi | 07:48 (cao điểm) | 243 s, ghép 5 đoạn | Trôi 0,2 px | ô tô 5,4; xe máy 1,8; tải 0,6 |
+| `cctv_dl_dinhtienhoang` | Đinh Tiên Hoàng – Nguyễn Tất Thành | 07:37 (cao điểm) | 240 s (cắt từ 267 s ghép 5 đoạn) | Trôi 0,2 px | ô tô 10,8; xe máy 9,6; tải 0,4 |
+| `cctv_dl_ymoan` | Y Moan – Đồng Khởi | 07:48 (cao điểm) | 240 s (cắt từ 243 s ghép 5 đoạn) | Trôi 0,2 px | ô tô 5,4; xe máy 1,8; tải 0,6 |
 | `cctv_dl_phanhuychu` | Phan Huy Chú – 30/4 | 07:42 (cao điểm) | 300 s, liền | Trôi 0,3 px | ô tô 2,8; xe máy 1,4; tải 0,6 |
 
-Lưu ý khi dùng: luồng RTSP tự ngắt sau 10–80 giây, nên 2 clip là ghép nhiều đoạn, mỗi chỗ nối mất khoảng 15 giây thực tế. Ground Truth đếm trên chính clip đã ghép nên không lệch, nhưng xe đi ngang đúng chỗ nối có thể bị cắt nửa chừng. Luồng báo 60 fps nhưng thực tế khoảng 17 fps; clip được chuẩn hóa lên 30 fps (lặp khung). Không mở nhiều kết nối cùng lúc tới máy chủ camera: nó ngắt luồng sau vài giây.
+Lưu ý khi dùng: luồng RTSP tự ngắt sau 10–80 giây, nên 2 clip là ghép nhiều đoạn, mỗi chỗ nối mất khoảng 15 giây thực tế. Ground Truth đếm trên chính clip đã ghép nên không lệch, nhưng xe đi ngang đúng chỗ nối có thể bị cắt nửa chừng. Luồng báo 60 fps nhưng thực tế dao động 13–25 fps. Bộ lọc `fps=30` của ffmpeg tính theo timestamp nên clip 30 fps vẫn đúng thời gian thật (lặp khung, không kéo dài); occupancy tính theo giây nên không lệch. Clip ghép được cắt về số phút chẵn (240 s): cửa sổ cuối chỉ vài giây sẽ cho occupancy vô nghĩa (clip 243 s từng ra cửa sổ 3 s bị xếp "Ùn tắc"). Không mở nhiều kết nối cùng lúc tới máy chủ camera: nó ngắt luồng sau vài giây.
+
+Chạy thử (10/12/2026, script tạm vì pipeline ITS-29 chưa có: YOLO11n pretrained + ByteTrack + `LineZone` của supervision, vòng từ `loop_states` của ITS-31, tổng hợp bằng `its.analytics.aggregate`). Config vạch đếm và vòng ảo ở `configs/clips/cctv_dl_*.json` (vẽ tay, TV4 có thể vẽ lại bằng `draw_roi`):
+
+| Clip | Xe qua vạch (vào / ra) | Occupancy theo phút (%) | Mức |
+|---|---|---|---|
+| `cctv_dl_dinhtienhoang` | 74 / 52 | 15,9 · 9,9 · 21,1 · 16,3 | Trung bình, 1 phút Thông thoáng |
+| `cctv_dl_ymoan` | 60 / 49 | 9,4 · 7,8 · 7,9 · 23,3 | Thông thoáng, phút cuối Trung bình |
+| `cctv_dl_phanhuychu` | 16 / 22 | 5,7 · 7,8 · 4,7 · 11,3 · 9,1 | Thông thoáng |
+
+Hạn chế đã thấy: ở `cctv_dl_phanhuychu`, nhóm xe máy chờ đèn sát camera (to, che nhau, hình mờ khói) bị YOLO11n pretrained bỏ sót, nên số đếm thấp hơn thực tế; fine-tune (ITS-14/15) để bù phần này. Ở cả 3 clip chưa có mức "Đông đúc"/"Ùn tắc" vì quay lúc 07:37–07:53, nên cần quay thêm giờ cao điểm chiều nếu muốn đủ 4 mức.
 
 Đã xét và loại: các video đường Nguyễn Trãi của STRAMS (đã vẽ sẵn bbox/số đếm lên hình), video Hoàng Minh Giám (camera lia chậm), các video quay tay/dashcam/tổng hợp nhiều cảnh.
 
