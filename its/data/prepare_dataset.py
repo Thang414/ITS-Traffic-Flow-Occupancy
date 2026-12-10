@@ -99,7 +99,10 @@ def prepare(src_root: Path, out: Path = DATASET_DIR, meta_dir: Path = DATA_DIR /
             d.mkdir(parents=True)
     stats = {s: Counter() for s in SPLITS}
     bad = 0
-    for p in images:
+    print(f"Đang xếp {len(images)} ảnh vào train/val/test...", flush=True)
+    for i, p in enumerate(images, 1):
+        if i % 5000 == 0 or i == len(images):
+            print(f"  {i}/{len(images)} ảnh", flush=True)
         s = split_of[group_of(p.name)]
         lines, b = remap(p.with_suffix(".txt").read_text(errors="ignore"))
         bad += b
