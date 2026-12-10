@@ -80,6 +80,7 @@ def place(src: Path, dst: Path) -> None:
 
 
 def prepare(src_root: Path, out: Path = DATASET_DIR, meta_dir: Path = DATA_DIR / "metadata", seed: int = 0) -> dict:
+    print(f"Quét ảnh có nhãn trong {src_root}...", flush=True)
     images = sorted(p for p in src_root.rglob("*") if p.suffix.lower() in IMG_EXTS and p.with_suffix(".txt").exists())
     if not images:
         raise SystemExit(f"Không thấy ảnh có nhãn .txt trong {src_root}")
