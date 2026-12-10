@@ -50,13 +50,25 @@ Mọi clip phải có 1 dòng trong [`metadata/sources.csv`](metadata/sources.cs
 
 **Kết luận: không dùng UIT-ADrone cho đánh giá.** YOLO11n/11s pretrained COCO gần như không phát hiện được xe nhìn thẳng từ trên xuống (nhận xe máy thành person, airplane, broccoli), và dataset fine-tune là ảnh CCTV góc nghiêng nên cũng không bù được. Dự án đánh giá trên camera cố định góc nghiêng, đúng loại camera của hệ thống giám sát giao thông thật.
 
-### Video CCTV YouTube (ITS-12) – bộ clip đánh giá
+### Video CCTV YouTube (ITS-12) – bộ clip đánh giá phụ
 
 | Clip | Nguồn | Đoạn cắt | Cảnh | Camera | YOLO11n pretrained (xe/frame) |
 |---|---|---|---|---|---|
 | `cctv_caotoc` | [STRAMS](https://www.youtube.com/watch?v=QuUxHIVUoaY) | 05:00 + 300 s | Cao tốc nhìn từ trên cao, xe thưa | Trôi 2,6 px, xoay 0,1° | ô tô 1,3; tải 0,4 |
 | `cctv_nga4_phugiao` | [Camera ngã tư ĐT741 – Tô Lộc](https://www.youtube.com/watch?v=fFJs9EbyA9U) | 02:00 + 300 s | Ngã tư tỉnh lộ, xe máy + nhiều xe tải, có đèn đỏ (xe dồn hàng) | Trôi 0,2 px | ô tô 4,8; tải 2,1; xe máy 0,7; buýt 0,3 |
 | `cctv_duongtrencao_hn` | [STRAMS](https://www.youtube.com/watch?v=KnZLJteH6Kc) | 01:00 + 300 s | Đường trên cao Hà Nội, mật độ trung bình | Trôi 1,2 px | ô tô 3,6; tải 0,6; buýt 0,3 |
+
+### Camera giao thông Đắk Lắk (ITS-12) – bộ clip đánh giá chính
+
+Nguồn: danh sách camera của cổng Phản ánh hiện trường tỉnh Đắk Lắk (`citizen-api.daklak.gov.vn/api/APIPAHT/ds_Camera`), 20 camera AI tại các ngã tư Buôn Ma Thuột, 19 camera xem được (10/12/2026). Camera 1920×1080 cố định, góc nghiêng, nhiều xe máy: YOLO11n pretrained nhận được ngay. Luồng là RTSP có kèm tài khoản camera: **không ghi link RTSP vào repo**, chỉ lưu clip đã quay lên Drive nhóm.
+
+| Clip | Camera | Quay lúc | Thời lượng | Camera | YOLO11n pretrained (xe/frame) |
+|---|---|---|---|---|---|
+| `cctv_dl_dinhtienhoang` | Đinh Tiên Hoàng – Nguyễn Tất Thành | 07:37 (cao điểm) | 267 s, ghép 5 đoạn | Trôi 0,2 px | ô tô 10,8; xe máy 9,6; tải 0,4 |
+| `cctv_dl_ymoan` | Y Moan – Đồng Khởi | 07:48 (cao điểm) | 243 s, ghép 5 đoạn | Trôi 0,2 px | ô tô 5,4; xe máy 1,8; tải 0,6 |
+| `cctv_dl_phanhuychu` | Phan Huy Chú – 30/4 | 07:42 (cao điểm) | 300 s, liền | Trôi 0,3 px | ô tô 2,8; xe máy 1,4; tải 0,6 |
+
+Lưu ý khi dùng: luồng RTSP tự ngắt sau 10–80 giây, nên 2 clip là ghép nhiều đoạn, mỗi chỗ nối mất khoảng 15 giây thực tế. Ground Truth đếm trên chính clip đã ghép nên không lệch, nhưng xe đi ngang đúng chỗ nối có thể bị cắt nửa chừng. Luồng báo 60 fps nhưng thực tế khoảng 17 fps; clip được chuẩn hóa lên 30 fps (lặp khung). Không mở nhiều kết nối cùng lúc tới máy chủ camera: nó ngắt luồng sau vài giây.
 
 Đã xét và loại: các video đường Nguyễn Trãi của STRAMS (đã vẽ sẵn bbox/số đếm lên hình), video Hoàng Minh Giám (camera lia chậm), các video quay tay/dashcam/tổng hợp nhiều cảnh.
 
