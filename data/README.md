@@ -65,6 +65,7 @@ Nguồn: danh sách camera của cổng Phản ánh hiện trường tỉnh Đ�
 | Clip | Camera | Quay lúc | Thời lượng | Camera | YOLO11n pretrained (xe/frame) |
 |---|---|---|---|---|---|
 | `cctv_dl_dinhtienhoang` | Đinh Tiên Hoàng – Nguyễn Tất Thành | 07:37 (cao điểm) | 240 s (cắt từ 267 s ghép 5 đoạn) | Trôi 0,2 px | ô tô 10,8; xe máy 9,6; tải 0,4 |
+| `cctv_dl_dinhtienhoang_pm` | Đinh Tiên Hoàng – Nguyễn Tất Thành (cùng camera) | 17:15 (cao điểm chiều) | 480 s (ghép 9 đoạn trong 10 phút quay) | Trôi 1,1 px | ô tô 12,4; xe máy 11,8; buýt 0,2; tải 0,2 |
 | `cctv_dl_ymoan` | Y Moan – Đồng Khởi | 07:48 (cao điểm) | 240 s (cắt từ 243 s ghép 5 đoạn) | Trôi 0,2 px | ô tô 5,4; xe máy 1,8; tải 0,6 |
 | `cctv_dl_phanhuychu` | Phan Huy Chú – 30/4 | 07:42 (cao điểm) | 300 s, liền | Trôi 0,3 px | ô tô 2,8; xe máy 1,4; tải 0,6 |
 
@@ -75,10 +76,11 @@ Chạy thử (10/12/2026, script tạm vì pipeline ITS-29 chưa có: YOLO11n pr
 | Clip | Xe qua vạch (vào / ra) | Occupancy theo phút (%) | Mức |
 |---|---|---|---|
 | `cctv_dl_dinhtienhoang` | 74 / 52 | 15,9 · 9,9 · 21,1 · 16,3 | Trung bình, 1 phút Thông thoáng |
+| `cctv_dl_dinhtienhoang_pm` | 134 / 158 | 18,2 · 28,9 · 28,7 · 19,3 · 32,4 · 16,4 · 16,2 · 6,7 | Trung bình, 1 phút **Đông đúc**, 1 phút Thông thoáng |
 | `cctv_dl_ymoan` | 60 / 49 | 9,4 · 7,8 · 7,9 · 23,3 | Thông thoáng, phút cuối Trung bình |
 | `cctv_dl_phanhuychu` | 16 / 22 | 5,7 · 7,8 · 4,7 · 11,3 · 9,1 | Thông thoáng |
 
-Hạn chế đã thấy: ở `cctv_dl_phanhuychu`, nhóm xe máy chờ đèn sát camera (to, che nhau, hình mờ khói) bị YOLO11n pretrained bỏ sót, nên số đếm thấp hơn thực tế; fine-tune (ITS-14/15) để bù phần này. Ở cả 3 clip chưa có mức "Đông đúc"/"Ùn tắc" vì quay lúc 07:37–07:53, nên cần quay thêm giờ cao điểm chiều nếu muốn đủ 4 mức.
+Hạn chế đã thấy: ở `cctv_dl_phanhuychu`, nhóm xe máy chờ đèn sát camera (to, che nhau, hình mờ khói) bị YOLO11n pretrained bỏ sót, nên số đếm thấp hơn thực tế; fine-tune (ITS-14/15) để bù phần này. Clip cao điểm chiều `cctv_dl_dinhtienhoang_pm` (cùng camera, cùng config vạch/vòng với bản sáng) đã cho mức "Đông đúc" (phút thứ 5, occupancy 32,4%); vẫn chưa có "Ùn tắc". Lúc ghép 9 đoạn, ffmpeg báo 2 lỗi giải mã ở chỗ nối, có thể vài khung bị nhoè.
 
 Đã xét và loại: các video đường Nguyễn Trãi của STRAMS (đã vẽ sẵn bbox/số đếm lên hình), video Hoàng Minh Giám (camera lia chậm), các video quay tay/dashcam/tổng hợp nhiều cảnh.
 
