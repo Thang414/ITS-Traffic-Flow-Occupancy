@@ -56,6 +56,7 @@ Mọi clip phải có 1 dòng trong [`metadata/sources.csv`](metadata/sources.cs
 |---|---|---|---|---|---|
 | `cctv_caotoc` | [STRAMS](https://www.youtube.com/watch?v=QuUxHIVUoaY) | 05:00 + 300 s | Cao tốc nhìn từ trên cao, xe thưa | Trôi 2,6 px, xoay 0,1° | ô tô 1,3; tải 0,4 |
 | `cctv_nga4_phugiao` | [Camera ngã tư ĐT741 – Tô Lộc](https://www.youtube.com/watch?v=fFJs9EbyA9U) | 02:00 + 300 s | Ngã tư tỉnh lộ, xe máy + nhiều xe tải, có đèn đỏ (xe dồn hàng) | Trôi 0,2 px | ô tô 4,8; tải 2,1; xe máy 0,7; buýt 0,3 |
+| `cctv_duongtrencao_hn` | [STRAMS](https://www.youtube.com/watch?v=KnZLJteH6Kc) | 01:00 + 300 s | Đường trên cao Hà Nội, mật độ trung bình | Trôi 1,2 px | ô tô 3,6; tải 0,6; buýt 0,3 |
 
 Đã xét và loại: các video đường Nguyễn Trãi của STRAMS (đã vẽ sẵn bbox/số đếm lên hình), video Hoàng Minh Giám (camera lia chậm), các video quay tay/dashcam/tổng hợp nhiều cảnh.
 
