@@ -107,4 +107,24 @@ Lớp bus và truck ít hơn xe máy hàng chục lần, cần để ý khi đá
 
 ## Ground Truth
 
-Định dạng CSV: xem các file `metadata/*.example.csv`. Đếm theo cửa sổ 60 giây, theo vạch và hướng.
+Định dạng CSV: xem các file `metadata/*.example.csv`. Đếm theo cửa sổ 60 giây, theo vạch và hướng. Lưu vào `evaluation/<clip>/counts_ground_truth.csv` và `evaluation/<clip>/occupancy_ground_truth.csv`.
+
+### Đếm lưu lượng (`counts_ground_truth.csv`)
+
+- Xem clip **gốc** `data/clips/<clip>.mp4` (VLC/PotPlayer), không xem `outputs/<clip>/check.mp4` vì hộp của model làm lệch người đếm. Mở `check.mp4` một lần chỉ để biết vạch đỏ nằm đâu.
+- Vạch nằm ngang ở y = 290 (`cctv_dl_dinhtienhoang`, `_pm`), 340 (`cctv_dl_ymoan`), 430 (`cctv_dl_phanhuychu`) trên khung 1280×720, xem `configs/clips/<clip>.json`.
+- Một xe tính 1 lần, khi **điểm giữa đáy xe** (bánh sau) qua vạch, đúng như pipeline (`BOTTOM_CENTER`).
+- Hướng: **`out` = xe đi xuống, lại gần camera**; **`in` = xe đi lên, ra xa camera** (vạch các clip đều kẻ từ trái sang phải; quy ước của `sv.LineZone`).
+- Lớp: `motorcycle` xe máy, `car` ô tô con/bán tải, `bus` xe buýt/xe khách, `truck` xe tải. Không đếm xe đạp, xe ba gác, người đi bộ.
+- Mỗi phút (0–60 s, 60–120 s, ...) một dòng cho mỗi hướng. Xe đang qua vạch đúng lúc đổi phút tính vào phút có khung bánh xe chạm vạch.
+- Mẹo: tốc độ 0,5×, mỗi lượt chỉ đếm một hướng và một lớp, dùng app bấm đếm; tua lại khi xe che nhau.
+
+### Đếm occupancy (`occupancy_ground_truth.csv`)
+
+Mỗi phút, mỗi vòng (`lan1`, `lan2` trong config): đếm số giây có xe đè lên vòng, chia 60 ra %. Tua từng giây và ghi giây nào có xe. Tốn công: làm 1–2 clip, vài phút mỗi clip là đủ để so.
+
+### Chia việc và kiểm tra chéo
+
+- Mỗi thành viên một clip, cột `counter` ghi người đếm (TV1–TV4). Ưu tiên `cctv_dl_phanhuychu`: YOLO11 gốc và bản fine-tune lệch nhau nhiều nhất ở clip này.
+- Mỗi clip có **1 phút do 2 người đếm độc lập**; tổng lệch quá 5% thì cùng xem lại phút đó. Ghi cả hai bản (khác `counter`) để báo cáo độ tin cậy của Ground Truth.
+- Clip ghép nhiều đoạn: xe bị cắt ở chỗ nối thì chỉ đếm nếu thấy rõ bánh xe qua vạch.
