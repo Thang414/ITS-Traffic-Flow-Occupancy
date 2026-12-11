@@ -5,13 +5,13 @@ nhãn đổi id sang COCO. Hai model khi đó chấm trên đúng cùng ảnh v�
 Dùng trong notebooks/train_yolo.ipynb.
 """
 
-import os
 import shutil
 from pathlib import Path
 
 import pandas as pd
 
 from its.classes import CLASSES, COCO_TO_ITS
+from its.data.prepare_dataset import place
 
 ITS_TO_COCO = {name: coco_id for coco_id, name in COCO_TO_ITS.items()}
 METRIC_COLS = ["mAP50", "mAP50-95", "precision", "recall"]
@@ -35,15 +35,16 @@ def coco_view(dataset_dir: Path, out_dir: Path, coco_names: dict[int, str], spli
     """Tạo bản nhìn COCO của 1 tập trong out_dir, trả đường dẫn data.yaml để model.val(data=...)."""
     src_img, src_lbl = dataset_dir / "images" / split, dataset_dir / "labels" / split
     img, lbl = out_dir / "images" / split, out_dir / "labels" / split
-    if img.exists() or img.is_symlink():
-        shutil.rmtree(img) if img.is_dir() and not img.is_symlink() else img.unlink()
+    if img.is_symlink():  # bản cũ link cả thư mục
+        img.unlink()
+    shutil.rmtree(img, ignore_errors=True)
     shutil.rmtree(lbl, ignore_errors=True)
-    img.parent.mkdir(parents=True, exist_ok=True)
+    img.mkdir(parents=True)
     lbl.mkdir(parents=True)
-    try:
-        os.symlink(src_img.resolve(), img, target_is_directory=True)
-    except OSError:  # Windows không có quyền tạo symlink: chép ảnh
-        shutil.copytree(src_img, img)
+    # Link từng ảnh, không link cả thư mục: ultralytics resolve() thư mục ảnh rồi tìm nhãn cạnh đó,
+    # link thư mục sẽ khiến nó đọc nhãn ITS gốc thay vì nhãn COCO ở đây
+    for f in src_img.iterdir():
+        place(f, img / f.name)
     for f in src_lbl.glob("*.txt"):
         (lbl / f.name).write_text(labels_to_coco(f.read_text()))
     names = "\n".join(f"  {i}: {n}" for i, n in sorted(coco_names.items()))
