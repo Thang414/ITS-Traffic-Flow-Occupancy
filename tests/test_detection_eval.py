@@ -28,6 +28,9 @@ def test_coco_view_tao_nhan_va_yaml(tmp_path):
     assert "3: motorcycle" in yaml.read_text()
     assert "train: images/test" in yaml.read_text()  # ultralytics bắt buộc khoá train
     coco_view(ds, tmp_path / "view", {2: "car", 3: "motorcycle"})  # chạy lại không lỗi
+    # ultralytics resolve() thư mục ảnh rồi tìm nhãn cạnh nó: phải vẫn là nhãn COCO trong view
+    img_dir = (tmp_path / "view" / "images" / "test").resolve()
+    assert img_dir.parent.parent == (tmp_path / "view").resolve()
 
 
 def test_per_class_lay_dung_lop_theo_ten():
