@@ -1,6 +1,6 @@
 # Dữ liệu
 
-Video, ảnh và dataset **không commit** (nặng hàng GB, lưu Google Drive nhóm `ITS_Data/`). Repo chỉ chứa script tạo lại dữ liệu và các CSV nhỏ: nguồn, thống kê, cách chia tập, Ground Truth.
+Video, ảnh và dataset **không commit** (nặng hàng GB, lưu Google Drive nhóm [`ITS_Data/`](https://drive.google.com/drive/folders/1cGU_vArDg0b3mOXxG2mkHzDmHzraVnyQ?usp=sharing)). Repo chỉ chứa script tạo lại dữ liệu và các CSV nhỏ: nguồn, thống kê, cách chia tập, Ground Truth.
 
 | Thư mục | Nội dung | Ai chuẩn bị |
 |---|---|---|
@@ -13,7 +13,7 @@ Video, ảnh và dataset **không commit** (nặng hàng GB, lưu Google Drive n
 
 ## Cách lấy dữ liệu
 
-**Cách nhanh:** tải thư mục `ITS_Data/` trên Drive nhóm, chép `clips/` và `vehicle_detection/` vào `data/`.
+**Cách nhanh:** tải thư mục [`ITS_Data/`](https://drive.google.com/drive/folders/1cGU_vArDg0b3mOXxG2mkHzDmHzraVnyQ?usp=sharing) trên Drive nhóm, chép `clips/` và `vehicle_detection/` vào `data/`.
 
 **Tạo lại từ nguồn gốc** (cần `ffmpeg` trong PATH; Windows: `winget install Gyan.FFmpeg`):
 
