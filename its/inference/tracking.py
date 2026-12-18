@@ -15,4 +15,5 @@ TRACKER_CFG = ROOT / "configs" / "bytetrack.yaml"
 
 def track(detector: Detector, frame: np.ndarray) -> sv.Detections:
     """Giống Detector.__call__ nhưng có thêm tracker_id; class_id/class_name theo its.classes.CLASSES."""
-    raise NotImplementedError("ITS-21")
+    result = detector.model.track(frame, persist=True, tracker=str(TRACKER_CFG), **detector.options)
+    return detector.convert(result[0])
