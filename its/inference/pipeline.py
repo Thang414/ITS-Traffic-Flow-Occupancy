@@ -44,6 +44,8 @@ def run(config_path: str, out_dir: str | None = None, weights: str | None = None
     states: list[LoopState] = []
     sink = cv2.VideoWriter(str(out / "annotated.mp4"), cv2.VideoWriter_fourcc(*"mp4v"), meta.fps,
                            (meta.width, meta.height))
+    if not sink.isOpened():
+        raise OSError(f"Không tạo được video trong {out}")
     try:
         for i, frame in read_frames(video):
             t = i / meta.fps
