@@ -5,7 +5,6 @@ Quy ước (data/README.md): xe đi xuống, lại gần camera = "out"; đi lê
 ITS-27 thêm: mỗi track_id được đếm tối đa 1 lần trên mỗi vạch, kể cả khi đáy bbox rung qua lại
 quanh vạch hay track mất vài frame rồi hiện lại cùng id.
 
-Khi counting.py còn là stub (ITS-26 chưa merge) thì cả file được bỏ qua để CI không đỏ.
 """
 
 import numpy as np
@@ -19,10 +18,6 @@ from its.inference.counting import LineCounter
 LINE = Line("L1", (0.0, 100.0), (200.0, 100.0))
 FPS = 30
 
-try:
-    LineCounter(LINE)
-except NotImplementedError:
-    pytest.skip("chờ ITS-26 cài LineCounter", allow_module_level=True)
 
 
 def det(*objs):
@@ -119,3 +114,16 @@ def test_hai_vach_dem_rieng():
     frames = path(40, "truck", 100, DOWN)
     assert [e.line_id for e in run(frames, LINE)] == ["L1"]
     assert [e.line_id for e in run(frames, l2)] == ["L2"]
+
+
+def test_touch_and_return():
+    assert not run(path(7, "car", 80, [90, 100, 101, 99, 80]))
+
+
+def test_jump_across_extension():
+    frames = [det((7, "car", 190, 80)), det((7, "car", 240, 110))]
+    assert not run(frames)
+
+
+def test_unconfirmed_track_crossing():
+    assert not run(path(-1, "car", 80, DOWN))
