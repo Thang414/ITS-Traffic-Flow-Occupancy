@@ -1,10 +1,10 @@
-
 """ITS-19 | TV3
 Đọc video: trả về từng frame kèm chỉ số frame; lấy fps/kích thước.
 """
 
 from collections.abc import Iterator
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 import supervision as sv
@@ -20,6 +20,8 @@ class VideoMeta:
 
 def video_meta(path: str) -> VideoMeta:
     """Lấy thông tin metadata của video."""
+    if not Path(path).is_file():
+        raise FileNotFoundError(path)
     info = sv.VideoInfo.from_video_path(path)
 
     return VideoMeta(
@@ -43,6 +45,8 @@ def read_frames(
     if stride < 1:
         raise ValueError("stride must be greater than or equal to 1")
 
+    if not Path(path).is_file():
+        raise FileNotFoundError(path)
     generator = sv.get_video_frames_generator(
         source_path=path,
         stride=stride,

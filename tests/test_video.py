@@ -1,4 +1,3 @@
-
 from pathlib import Path
 
 import cv2
@@ -63,3 +62,16 @@ def test_read_frames_stride_3(sample_video):
 def test_invalid_stride(sample_video, stride):
     with pytest.raises(ValueError):
         list(read_frames(str(sample_video), stride=stride))
+
+
+def test_missing_video(tmp_path):
+    path = str(tmp_path / "missing.mp4")
+    with pytest.raises(FileNotFoundError, match="missing.mp4"):
+        video_meta(path)
+    with pytest.raises(FileNotFoundError, match="missing.mp4"):
+        list(read_frames(path))
+
+
+def test_stride_matches_pixels(sample_video):
+    for index, frame in read_frames(str(sample_video), stride=3):
+        assert frame.mean() == pytest.approx(index * 20, abs=2)
