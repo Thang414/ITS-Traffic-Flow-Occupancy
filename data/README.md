@@ -71,7 +71,7 @@ Nguồn: danh sách camera của cổng Phản ánh hiện trường tỉnh Đ�
 
 Lưu ý khi dùng: luồng RTSP tự ngắt sau 10–80 giây, nên 2 clip là ghép nhiều đoạn, mỗi chỗ nối mất khoảng 15 giây thực tế. Ground Truth đếm trên chính clip đã ghép nên không lệch, nhưng xe đi ngang đúng chỗ nối có thể bị cắt nửa chừng. Luồng báo 60 fps nhưng thực tế dao động 13–25 fps. Bộ lọc `fps=30` của ffmpeg tính theo timestamp nên clip 30 fps vẫn đúng thời gian thật (lặp khung, không kéo dài); occupancy tính theo giây nên không lệch. Clip ghép được cắt về số phút chẵn (240 s): cửa sổ cuối chỉ vài giây sẽ cho occupancy vô nghĩa (clip 243 s từng ra cửa sổ 3 s bị xếp "Ùn tắc"). Không mở nhiều kết nối cùng lúc tới máy chủ camera: nó ngắt luồng sau vài giây.
 
-Chạy thử (10/12/2026, script tạm vì pipeline ITS-29 chưa có: YOLO11n pretrained + ByteTrack + `LineZone` của supervision, vòng từ `loop_states` của ITS-31, tổng hợp bằng `its.analytics.aggregate`). Config vạch đếm và vòng ảo ở `configs/clips/cctv_dl_*.json` (vẽ tay, TV4 có thể vẽ lại bằng `draw_roi`):
+Kết quả lịch sử trước khi thu hẹp ROI và dời vòng Phan Huy Chú (10/12/2026, script tạm vì pipeline ITS-29 chưa có: YOLO11n pretrained + ByteTrack + `LineZone` của supervision, vòng từ `loop_states` của ITS-31, tổng hợp bằng `its.analytics.aggregate`). Config vạch đếm và vòng ảo ở `configs/clips/cctv_dl_*.json` (vẽ tay, TV4 có thể vẽ lại bằng `draw_roi`):
 
 | Clip | Xe qua vạch (vào / ra) | Occupancy theo phút (%) | Mức |
 |---|---|---|---|
@@ -111,9 +111,17 @@ Lớp bus và truck ít hơn xe máy hàng chục lần, cần để ý khi đá
 
 ### Đếm lưu lượng (`counts_ground_truth.csv`)
 
-- Xem clip **gốc** `data/clips/<clip>.mp4` (VLC/PotPlayer), không xem `outputs/<clip>/check.mp4` vì hộp của model làm lệch người đếm. Mở `check.mp4` một lần chỉ để biết vạch đỏ nằm đâu.
-- Vạch nằm ngang ở y = 290 (`cctv_dl_dinhtienhoang`, `_pm`), 340 (`cctv_dl_ymoan`), 430 (`cctv_dl_phanhuychu`) trên khung 1280×720, xem `configs/clips/<clip>.json`.
-- Một xe tính 1 lần, khi **điểm giữa đáy xe** (bánh sau) qua vạch, đúng như pipeline (`BOTTOM_CENTER`).
+<a id="pham-vi-do"></a>
+
+Mỗi clip đo một nhánh gần camera trên ảnh 1280×720. Dùng clip gốc và tọa độ trong config hiện hành. Video kết quả cũ có thể hiển thị vòng đo khác.
+
+| Camera | Phạm vi L1 theo x | y của L1 | Khoảng y của hai vòng |
+|---|---:|---:|---:|
+| Đinh Tiên Hoàng (sáng và chiều) | 40–960 | 290 | 300–370 |
+| Phan Huy Chú | 150–1000 | 430 | 480–570 |
+| Y Moan | 180–1200 | 340 | 360–440 |
+
+- ROI giới hạn vùng xét. Chỉ đếm khi điểm giữa cạnh đáy khung bao xe chuyển từ bên này sang bên kia **trong đoạn L1**. Bỏ qua xe chỉ chạm rồi lùi, xe đi ngoài hai đầu vạch và xe đã ở bên kia khi bắt đầu clip. Mỗi xe tối đa một lần trên L1.
 - Hướng: **`out` = xe đi xuống, lại gần camera**; **`in` = xe đi lên, ra xa camera** (vạch các clip đều kẻ từ trái sang phải; quy ước của `sv.LineZone`).
 - Lớp: `motorcycle` xe máy, `car` ô tô con/bán tải, `bus` xe buýt/xe khách, `truck` xe tải. Không đếm xe đạp, xe ba gác, người đi bộ.
 - Mỗi phút (0–60 s, 60–120 s, ...) một dòng cho mỗi hướng. Xe đang qua vạch đúng lúc đổi phút tính vào phút có khung bánh xe chạm vạch.
@@ -121,7 +129,9 @@ Lớp bus và truck ít hơn xe máy hàng chục lần, cần để ý khi đá
 
 ### Đếm occupancy (`occupancy_ground_truth.csv`)
 
-Mỗi phút, mỗi vòng (`lan1`, `lan2` trong config): đếm số giây có xe đè lên vòng, chia 60 ra %. Tua từng giây và ghi giây nào có xe. Tốn công: làm 1–2 clip, vài phút mỗi clip là đủ để so.
+Hai vòng là vùng lấy mẫu, không nhất thiết tương ứng chính xác với làn sơn trên đường. Phan Huy Chú đã dời vòng từ y = 300–390 về phía xe chờ đèn. Cần đo lại occupancy clip này nếu đã dùng tọa độ cũ. L1 giữ nguyên trên cả bốn clip.
+
+Mỗi phút, mỗi vòng (`lan1`, `lan2` trong config): đếm số giây có ít nhất một điểm giữa đáy khung xe trong hoặc trên biên vòng, chia 60 ra %. Tua từng giây và ghi giây nào có xe. Tốn công: làm 1–2 clip, vài phút mỗi clip là đủ để so.
 
 ### Chia việc và kiểm tra chéo
 
