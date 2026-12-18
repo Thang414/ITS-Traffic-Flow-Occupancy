@@ -11,7 +11,7 @@
 
 ## Merge
 - PR cần CI xanh (ruff + pytest) và 1 người duyệt.
-- Dùng **Squash and merge**, xóa nhánh sau khi merge.
+- Dùng **Create a merge commit** để giữ lịch sử commit của nhánh trong `main`. Sau khi merge, kiểm tra nhánh có 0 commit Ahead nếu chưa có thay đổi mới.
 - Merge xong thì chuyển task Jira sang Done.
 
 ## Trước khi mở PR
