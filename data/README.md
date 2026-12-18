@@ -1,19 +1,19 @@
 # Dữ liệu
 
-Video, ảnh và dataset **không commit** (nặng hàng GB, lưu Google Drive nhóm [`ITS_Data/`](https://drive.google.com/drive/folders/1cGU_vArDg0b3mOXxG2mkHzDmHzraVnyQ?usp=sharing)). Repo chỉ chứa script tạo lại dữ liệu và các CSV nhỏ: nguồn, thống kê, cách chia tập, Ground Truth.
+Video, ảnh và dataset **không commit** (nặng hàng GB, lưu Google Drive nhóm [`ITS_Data/`](https://drive.google.com/drive/u/0/search?q=ITS_Data)). Repo chỉ chứa script tạo lại dữ liệu và các CSV nhỏ: nguồn, thống kê, cách chia tập, Ground Truth.
 
 | Thư mục | Nội dung | Ai chuẩn bị |
 |---|---|---|
 | `raw/videos/` | Video gốc tải về (UIT-ADrone, YouTube CCTV) | TV1 – ITS-11, ITS-12 |
 | `raw/kaggle/` | Dataset ảnh gốc tải từ Kaggle | TV2 – ITS-14 |
-| `clips/` | Clip đã cắt 5 phút, 30 fps, 1280×720 | TV1 – ITS-13 |
+| `clips/` | Clip Đắk Lắk dài 4–8 phút, 30 fps, 1280×720 | TV1 – ITS-13 |
 | `vehicle_detection/` | Dataset YOLO 4 lớp: `images/`, `labels/`, `data.yaml` | TV2 – ITS-15 |
 | `evaluation/<clip>/` | `counts_ground_truth.csv`, `occupancy_ground_truth.csv` | ITS-45..49 |
 | `metadata/` | `sources.csv` (nguồn từng clip), `dataset_stats.csv`, `dataset_split.csv`, các file mẫu `*.example.csv` | TV1, TV2 |
 
 ## Cách lấy dữ liệu
 
-**Cách nhanh:** tải thư mục [`ITS_Data/`](https://drive.google.com/drive/folders/1cGU_vArDg0b3mOXxG2mkHzDmHzraVnyQ?usp=sharing) trên Drive nhóm, chép `clips/` và `vehicle_detection/` vào `data/`.
+**Cách nhanh:** tải thư mục [`ITS_Data/`](https://drive.google.com/drive/u/0/search?q=ITS_Data) trên Drive nhóm, chép `clips/` vào `data/`. Nếu thiếu clip chiều Đinh Tiên Hoàng, tạo lại từ nguồn bên dưới. Khi cần huấn luyện, giải nén `datasets/vehicle_detection.zip` để có `data/vehicle_detection/`. Liên kết tìm thư mục theo tên trên Drive của bạn. Nếu chưa thấy thư mục, hãy liên hệ trưởng nhóm để được cấp quyền.
 
 **Tạo lại từ nguồn gốc** (cần `ffmpeg` trong PATH; Windows: `winget install Gyan.FFmpeg`):
 
