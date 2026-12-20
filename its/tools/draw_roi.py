@@ -59,7 +59,18 @@ def read_frame(video: Path, index: int = 0) -> np.ndarray:
     if not ok:
         sys.exit(f"Khong doc duoc frame {index} cua {video}")
     return frame
-
+    
+#hàm kiểm tra
+def outside_roi(shapes: dict, steps: list[Step]) -> list[str]:
+    roi = np.array(shapes["roi"], np.float32).reshape(-1, 1, 2)
+    bad = []
+    for s in steps:
+        if s.group == "roi":
+            continue
+        if any(cv2.pointPolygonTest(roi, (float(x), float(y)), False) < 0
+               for x, y in shapes[s.id]):
+            bad.append(s.id)
+    return bad
 
 class Picker:
     def __init__(self, frame: np.ndarray, steps: list[Step]):
@@ -75,17 +86,23 @@ class Picker:
                 return  # vach chi nhan 2 diem
             self.current.append([round(x / self.scale), round(y / self.scale)])  # luu toa do goc
 
-    def _draw(self, img, pts, step: Step, closed: bool):
-        if not pts:
-            return
-        p = (np.array(pts) * self.scale).astype(np.int32)
-        for pt in p:
-            cv2.circle(img, tuple(int(v) for v in pt), 4, step.color, -1)
-        if step.group == "line" and len(p) == 2:
-            cv2.arrowedLine(img, tuple(int(v) for v in p[0]), tuple(int(v) for v in p[1]),
-                            step.color, 2, tipLength=0.05)  # mui ten: start -> end
-        elif len(p) >= 2:
-            cv2.polylines(img, [p], closed, step.color, 2)
+   def _draw(self, img, pts, step: Step, closed: bool):
+    if not pts:
+        return
+    p = (np.array(pts) * self.scale).astype(np.int32)
+    if closed and step.group != "line" and len(p) >= 3:
+        overlay = img.copy()
+        cv2.fillPoly(overlay, [p], step.color)
+        cv2.addWeighted(overlay, 0.25, img, 0.75, 0, img)
+    for pt in p:
+        cv2.circle(img, tuple(int(v) for v in pt), 4, step.color, -1)
+    if step.group == "line" and len(p) == 2:
+        cv2.arrowedLine(img, tuple(int(v) for v in p[0]), tuple(int(v) for v in p[1]),
+                        step.color, 2, tipLength=0.05)
+    elif len(p) >= 2:
+        cv2.polylines(img, [p], closed, step.color, 2)
+    cv2.putText(img, step.id, tuple(int(v) + 6 for v in p[0]),
+                cv2.FONT_HERSHEY_SIMPLEX, 0.7, step.color, 2)
 
     def render(self) -> np.ndarray:
         img = cv2.resize(self.frame, None, fx=self.scale, fy=self.scale)
@@ -139,6 +156,7 @@ def main() -> None:
     ap.add_argument("--lines", type=int, default=1, help="so vach dem (mac dinh 1)")
     ap.add_argument("--loops", type=int, default=2, help="so vong tu (mac dinh 2)")
     ap.add_argument("--overwrite", action="store_true")
+    ap.add_argument("--force", action="store_true", help="van luu du hinh nam ngoai ROI")  # <-- THEM
     args = ap.parse_args()
 
     base = None
@@ -152,16 +170,19 @@ def main() -> None:
     if shapes is None:
         sys.exit("Da huy, khong luu.")
 
+    bad = outside_roi(shapes, steps)                                    # <-- THEM (3 dong)
+    if bad and not args.force:
+        sys.exit(f"Canh bao: {bad} nam ngoai ROI. Ve lai, hoac dung --force de van luu.")
+
     cfg = build_config(args.video, shapes, steps, base)
     try:
-        parse_config(cfg)  # kiem tra bang chinh bo doc cua pipeline
+        parse_config(cfg)
     except ConfigError as e:
         sys.exit(f"Config khong hop le: {e}")
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(cfg, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"Da luu {args.out}")
-
 
 if __name__ == "__main__":
     main()
