@@ -30,23 +30,48 @@ class Step(NamedTuple):
 
 def make_steps(n_lines: int = 1, n_loops: int = 2) -> list[Step]:
     steps = [Step("roi", "ROI (vung quan tam)", "roi", 3, (0, 255, 0))]
-    steps += [Step(f"L{i}", f"Vach dem L{i} (2 diem: start -> end)", "line", 2, (0, 0, 255))
-              for i in range(1, n_lines + 1)]
-    steps += [Step(f"V{i}", f"Vong tu V{i}", "loop", 3, (255, 128, 0))
-              for i in range(1, n_loops + 1)]
+    steps += [
+        Step(f"L{i}", f"Vach dem L{i} (2 diem: start -> end)", "line", 2, (0, 0, 255))
+        for i in range(1, n_lines + 1)
+    ]
+    steps += [
+        Step(f"V{i}", f"Vong tu V{i}", "loop", 3, (255, 128, 0))
+        for i in range(1, n_loops + 1)
+    ]
     return steps
 
 
-def build_config(video: Path, shapes: dict[str, list], steps: list[Step],
-                 base: dict | None = None) -> dict:
+def build_config(
+    video: Path, shapes: dict[str, list], steps: list[Step], base: dict | None = None
+) -> dict:
     """Ghép kết quả click thành dict đúng schema its.config. `base` giữ lại model/pcu/... có sẵn."""
     cfg = dict(base or {})
     cfg["video"] = video.as_posix()
     cfg["roi"] = shapes["roi"]
-    cfg["lines"] = [{"id": s.id, "start": shapes[s.id][0], "end": shapes[s.id][1]}
-                    for s in steps if s.group == "line"]
-    cfg["loops"] = [{"id": s.id, "polygon": shapes[s.id]} for s in steps if s.group == "loop"]
+    cfg["lines"] = [
+        {"id": s.id, "start": shapes[s.id][0], "end": shapes[s.id][1]}
+        for s in steps
+        if s.group == "line"
+    ]
+    cfg["loops"] = [
+        {"id": s.id, "polygon": shapes[s.id]} for s in steps if s.group == "loop"
+    ]
     return cfg
+
+
+def outside_roi(shapes: dict[str, list], steps: list[Step]) -> list[str]:
+    """Trả về id các hình có điểm nằm ngoài ROI."""
+    roi = np.array(shapes["roi"], np.float32).reshape(-1, 1, 2)
+    bad = []
+    for s in steps:
+        if s.group == "roi":
+            continue
+        if any(
+            cv2.pointPolygonTest(roi, (float(x), float(y)), False) < 0
+            for x, y in shapes[s.id]
+        ):
+            bad.append(s.id)
+    return bad
 
 
 def read_frame(video: Path, index: int = 0) -> np.ndarray:
@@ -59,18 +84,7 @@ def read_frame(video: Path, index: int = 0) -> np.ndarray:
     if not ok:
         sys.exit(f"Khong doc duoc frame {index} cua {video}")
     return frame
-    
-#hàm kiểm tra
-def outside_roi(shapes: dict, steps: list[Step]) -> list[str]:
-    roi = np.array(shapes["roi"], np.float32).reshape(-1, 1, 2)
-    bad = []
-    for s in steps:
-        if s.group == "roi":
-            continue
-        if any(cv2.pointPolygonTest(roi, (float(x), float(y)), False) < 0
-               for x, y in shapes[s.id]):
-            bad.append(s.id)
-    return bad
+
 
 class Picker:
     def __init__(self, frame: np.ndarray, steps: list[Step]):
@@ -84,25 +98,38 @@ class Picker:
         if event == cv2.EVENT_LBUTTONDOWN and self.idx < len(self.steps):
             if self.steps[self.idx].group == "line" and len(self.current) >= 2:
                 return  # vach chi nhan 2 diem
-            self.current.append([round(x / self.scale), round(y / self.scale)])  # luu toa do goc
+            self.current.append([round(x / self.scale), round(y / self.scale)])
 
-   def _draw(self, img, pts, step: Step, closed: bool):
-    if not pts:
-        return
-    p = (np.array(pts) * self.scale).astype(np.int32)
-    if closed and step.group != "line" and len(p) >= 3:
-        overlay = img.copy()
-        cv2.fillPoly(overlay, [p], step.color)
-        cv2.addWeighted(overlay, 0.25, img, 0.75, 0, img)
-    for pt in p:
-        cv2.circle(img, tuple(int(v) for v in pt), 4, step.color, -1)
-    if step.group == "line" and len(p) == 2:
-        cv2.arrowedLine(img, tuple(int(v) for v in p[0]), tuple(int(v) for v in p[1]),
-                        step.color, 2, tipLength=0.05)
-    elif len(p) >= 2:
-        cv2.polylines(img, [p], closed, step.color, 2)
-    cv2.putText(img, step.id, tuple(int(v) + 6 for v in p[0]),
-                cv2.FONT_HERSHEY_SIMPLEX, 0.7, step.color, 2)
+    def _draw(self, img, pts, step: Step, closed: bool):
+        if not pts:
+            return
+        p = (np.array(pts) * self.scale).astype(np.int32)
+        if closed and step.group != "line" and len(p) >= 3:
+            overlay = img.copy()
+            cv2.fillPoly(overlay, [p], step.color)
+            cv2.addWeighted(overlay, 0.25, img, 0.75, 0, img)
+        for pt in p:
+            cv2.circle(img, (int(pt[0]), int(pt[1])), 4, step.color, -1)
+        if step.group == "line" and len(p) == 2:
+            cv2.arrowedLine(
+                img,
+                (int(p[0][0]), int(p[0][1])),
+                (int(p[1][0]), int(p[1][1])),
+                step.color,
+                2,
+                tipLength=0.05,
+            )
+        elif len(p) >= 2:
+            cv2.polylines(img, [p], closed, step.color, 2)
+        cv2.putText(
+            img,
+            step.id,
+            (int(p[0][0]) + 6, int(p[0][1]) + 6),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.7,
+            step.color,
+            2,
+        )
 
     def render(self) -> np.ndarray:
         img = cv2.resize(self.frame, None, fx=self.scale, fy=self.scale)
@@ -112,7 +139,10 @@ class Picker:
         if self.idx < len(self.steps):
             s = self.steps[self.idx]
             self._draw(img, self.current, s, closed=False)
-            msg = f"[{self.idx + 1}/{len(self.steps)}] {s.label} | Enter: ok | u: undo | r: reset | q: thoat"
+            msg = (
+                f"[{self.idx + 1}/{len(self.steps)}] {s.label} | "
+                "Enter: ok | u: undo | r: reset | q: thoat"
+            )
             cv2.putText(img, msg, (10, 25), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 0), 4)
             cv2.putText(img, msg, (10, 25), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 1)
         return img
@@ -156,7 +186,7 @@ def main() -> None:
     ap.add_argument("--lines", type=int, default=1, help="so vach dem (mac dinh 1)")
     ap.add_argument("--loops", type=int, default=2, help="so vong tu (mac dinh 2)")
     ap.add_argument("--overwrite", action="store_true")
-    ap.add_argument("--force", action="store_true", help="van luu du hinh nam ngoai ROI")  # <-- THEM
+    ap.add_argument("--force", action="store_true", help="van luu du hinh nam ngoai ROI")
     args = ap.parse_args()
 
     base = None
@@ -170,19 +200,20 @@ def main() -> None:
     if shapes is None:
         sys.exit("Da huy, khong luu.")
 
-    bad = outside_roi(shapes, steps)                                    # <-- THEM (3 dong)
+    bad = outside_roi(shapes, steps)
     if bad and not args.force:
         sys.exit(f"Canh bao: {bad} nam ngoai ROI. Ve lai, hoac dung --force de van luu.")
 
     cfg = build_config(args.video, shapes, steps, base)
     try:
-        parse_config(cfg)
+        parse_config(cfg)  # kiem tra bang chinh bo doc cua pipeline
     except ConfigError as e:
         sys.exit(f"Config khong hop le: {e}")
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(cfg, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"Da luu {args.out}")
+
 
 if __name__ == "__main__":
     main()
