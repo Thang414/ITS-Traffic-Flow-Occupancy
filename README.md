@@ -68,5 +68,13 @@ python -m streamlit run app/dashboard.py
 ```
 
 Bộ đếm dùng điểm giữa đáy khung xe và bỏ qua dao động trong dải ±2 pixel quanh L1.
-Một ID chỉ được tính một lần cho mỗi vạch. Khi hai vị trí ổn định cách nhau hơn 30 khung hình,
-hệ thống không suy ra lượt cắt vạch giữa chúng. Đổi ID hoặc mất dấu lâu có thể làm sai số đếm.
+Trên từng vạch, một xe được tính tối đa một lần đi lên (IN) và một lần đi xuống (OUT).
+Đi xuống, quay lên rồi đi xuống lần nữa cho 1 OUT và 1 IN. Để tránh đếm nhầm khi khung xe rung,
+lượt quay lại chỉ được xác nhận khi điểm đáy đã đi xa vạch ở cả hai phía
+(25% chiều cao khung, tối thiểu 8 pixel). Sự kiện ghi ở frame xác nhận.
+Không suy ra lượt cắt vạch giữa hai điểm ổn định cách nhau quá 30 frame.
+
+Khi ByteTrack đổi ID gần vạch, bộ đếm chỉ nối hai đoạn nếu ID cũ vừa mất tối đa 5 frame,
+cùng lớp, kích thước và chuyển động phù hợp, và chỉ có một cách ghép ở cả hai phía.
+CSV ghi ID đang hiển thị khi xác nhận. Hai ID cùng tồn tại hoặc có nhiều ứng viên sẽ không được ghép.
+Đây là ước lượng theo quỹ đạo, vẫn có thể sót hoặc gộp nhầm khi xe che khuất nhau.
