@@ -72,7 +72,7 @@ def build_config(
     loop_steps = [s for s in steps if s.group == "loop"]
     cfg["loops"] = [
         {"id": name, "polygon": shapes[s.id]}
-        for s, name in zip(loop_steps, loop_ids(len(loop_steps), base))
+        for s, name in zip(loop_steps, loop_ids(len(loop_steps), base), strict=True)
     ]
     return cfg
 
