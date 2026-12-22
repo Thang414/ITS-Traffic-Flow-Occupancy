@@ -5,11 +5,11 @@ vòng từ ảo (loop_states), và bảng đếm theo lớp (CLASS_NAMES_VI).
 
 from __future__ import annotations
 
+from functools import lru_cache
 from pathlib import Path
 
 import cv2
 import numpy as np
-from functools import lru_cache
 import supervision as sv
 from PIL import Image, ImageDraw, ImageFont
 
