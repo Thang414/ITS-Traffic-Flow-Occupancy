@@ -1,8 +1,11 @@
 from types import SimpleNamespace
 
+import pandas as pd
 import pytest
 
+from its.classes import CLASSES
 from its.evaluation.detection import coco_view, compare, labels_to_coco, per_class
+from its.paths import DATA_DIR
 
 
 def test_labels_to_coco_doi_id_giu_toa_do():
@@ -47,3 +50,11 @@ def test_compare_tinh_chenh_lech():
     ft = per_class(SimpleNamespace(ap_class_index=[0], ap50=[0.8], ap=[0.5], p=[0.9], r=[0.85]), {0: "motorcycle"})
     base = per_class(SimpleNamespace(ap_class_index=[3], ap50=[0.4], ap=[0.2], p=[0.6], r=[0.3]), {3: "motorcycle"})
     assert compare(ft, base).loc["motorcycle", "recall_delta"] == 0.55
+
+
+def test_test_compare_csv_khop_lop_va_chenh_lech():
+    df = pd.read_csv(DATA_DIR / "metadata" / "test_compare.csv", index_col=0)
+    assert list(df.index) == [*CLASSES, "all"]
+    for metric in ("mAP50", "mAP50-95", "precision", "recall"):
+        expected = (df[f"{metric}_ft"] - df[f"{metric}_base"]).round(3)
+        assert (df[f"{metric}_delta"].round(3) == expected).all()
