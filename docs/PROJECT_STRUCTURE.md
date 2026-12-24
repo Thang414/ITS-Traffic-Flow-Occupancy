@@ -20,7 +20,7 @@ video (data/clips/<clip>.mp4) + config (configs/clips/<clip>.json)
 |---|---|---|---|
 | `its/classes.py`, `its/paths.py` | 4 lớp xe, đường dẫn mặc định | – | Leader (đã xong) |
 | `its/config.py` | Đọc + kiểm tra config clip | ITS-17 | Leader (đã xong) |
-| `its/schema.py` | Cột của các file CSV đầu ra | ITS-18 | Leader (đã xong) |
+| `its/schema.py`, `docs/schema.md` | Cột của các file CSV đầu ra và tài liệu schema | ITS-18 | Leader (đã xong) |
 | `its/data/check_stability.py` | Kiểm tra camera đứng yên | ITS-11 | TV1 |
 | `its/data/cut_clips.py` | Tải nguồn + cắt clip bằng ffmpeg | ITS-12, ITS-13 | TV1 |
 | `its/data/prepare_dataset.py` | Gộp nhãn 4 lớp, chia tập theo camera, thống kê | ITS-14, ITS-15 | TV2 |
