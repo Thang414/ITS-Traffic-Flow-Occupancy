@@ -27,6 +27,11 @@ class Detector:
 
     def convert(self, result) -> sv.Detections:
         det = sv.Detections.from_ultralytics(result)
+        if len(det) == 0 or det.class_id is None:
+            empty = sv.Detections.empty()
+            empty.class_id = np.array([], dtype=int)
+            empty.data["class_name"] = np.array([], dtype=str)
+            return empty
         det = det[np.isin(det.class_id, list(self.mapping))]
         det.class_id = np.array([self.mapping[i] for i in det.class_id], dtype=int)
         det.data["class_name"] = np.asarray(CLASSES)[det.class_id]
