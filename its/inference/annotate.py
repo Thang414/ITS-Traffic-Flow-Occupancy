@@ -37,9 +37,6 @@ _UNKNOWN_COLOR_BGR = (210, 210, 210)
 # Màu vòng từ ảo: viền/tô (BGR) và màu chữ (RGB, sáng hơn để nổi trên nền tối)
 _LOOP_OCCUPIED_BGR = (0, 0, 220)
 _LOOP_FREE_BGR = (0, 200, 0)
-_LOOP_TEXT_OCCUPIED_RGB = (255, 110, 110)
-_LOOP_TEXT_FREE_RGB = (130, 255, 130)
-
 # Font hỗ trợ tiếng Việt Unicode trên Linux/Colab và Windows
 _UNICODE_FONT_CANDIDATES: tuple[str, ...] = (
     "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
@@ -50,7 +47,7 @@ _UNICODE_FONT_CANDIDATES: tuple[str, ...] = (
 )
 
 # Bảng đếm: độ đục nền thấp để vẫn thấy cảnh phía sau
-_TABLE_ALPHA = 0.55
+_TABLE_ALPHA = 0.78
 _TABLE_MARGIN = 12
 
 
@@ -275,20 +272,26 @@ def _draw_detection_label(
             continue
         valid.append(rect)
 
-    # Chọn vị trí không giao với vùng cấm; nếu mọi vị trí đều bận,
-    # chọn vị trí có tổng diện tích chồng lấn nhỏ nhất.
-    best_rect = valid[0] if valid else (0, 0, min(w, label_w), min(h, label_h))
-    best_score: int | None = None
-    for rect in valid:
-        score = sum(
-            max(0, min(rect[2], other[2]) - max(rect[0], other[0]))
-            * max(0, min(rect[3], other[3]) - max(rect[1], other[1]))
-            for other in occupied_rects
-        )
-        if best_score is None or score < best_score:
-            best_rect, best_score = rect, score
-        if score == 0:
-            break
+    # Ưu tiên vị trí không giao với bất kỳ vùng đã đặt trước.
+    # Nếu mọi vị trí đều bận, chọn vị trí có tổng diện tích chồng lấn nhỏ nhất.
+    non_overlapping = [
+        rect
+        for rect in valid
+        if not any(_rectangles_overlap(rect, other) for other in occupied_rects)
+    ]
+    if non_overlapping:
+        best_rect = non_overlapping[0]
+    else:
+        best_rect = valid[0] if valid else (0, 0, min(w, label_w), min(h, label_h))
+        best_score: int | None = None
+        for rect in valid:
+            score = sum(
+                max(0, min(rect[2], other[2]) - max(rect[0], other[0]))
+                * max(0, min(rect[3], other[3]) - max(rect[1], other[1]))
+                for other in occupied_rects
+            )
+            if best_score is None or score < best_score:
+                best_rect, best_score = rect, score
 
     _draw_text_box(
         canvas,
