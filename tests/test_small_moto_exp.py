@@ -11,6 +11,7 @@ import supervision as sv
 from its.classes import CLASSES
 from its.config import ModelCfg
 from its.evaluation import small_moto_exp as exp
+from its.paths import DATA_DIR, ROOT
 
 
 def _make_per_class(moto_map50: float, moto_recall: float, all_map50: float) -> pd.DataFrame:
@@ -140,3 +141,32 @@ def test_render_side_by_side(tmp_path):
     img = cv2.imread(str(out_png))
     assert img is not None
     assert img.shape == (360, 1280, 3)
+
+
+def test_its39_artifacts_consistent():
+    comp = pd.read_csv(DATA_DIR / "metadata" / "its39_imgsz_compare.csv", index_col=0)
+    assert list(comp.index) == [*CLASSES, "all"]
+    assert not comp.isna().any().any()
+    assert comp.loc["motorcycle", "recall_640"] == pytest.approx(0.746, abs=1e-3)
+    assert comp.loc["motorcycle", "recall_960"] == pytest.approx(0.744, abs=1e-3)
+    assert comp.loc["all", "mAP50-95_delta"] == pytest.approx(0.048, abs=1e-3)
+
+    speed = pd.read_csv(DATA_DIR / "metadata" / "its39_speed_tradeoff.csv")
+    assert list(speed.columns) == list(exp.SPEED_COLUMNS)
+    assert len(speed) == 8
+    assert not speed.isna().any().any()
+    assert set(speed["device"]) == {"cpu", "cuda"}
+    assert set(speed["imgsz"]) == {640, 960}
+    assert (speed["fps"] > 0).all()
+
+    gpu_track_960 = float(
+        speed[(speed["device"] == "cuda") & (speed["mode"] == "track") & (speed["imgsz"] == 960)]["fps"].iloc[0]
+    )
+    verdict = exp.decide_keep_or_drop(comp, exp_imgsz=960, base_imgsz=640, gpu_track_fps=gpu_track_960)
+    assert verdict["decision"] == "DROP"
+
+    doc = (ROOT / "docs" / "ITS-39.md").read_text(encoding="utf-8")
+    assert "its39_imgsz_compare.csv" in doc
+    assert "its39_speed_tradeoff.csv" in doc
+    assert "DROP" in doc
+    assert "0,744" in doc
