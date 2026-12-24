@@ -182,9 +182,9 @@ class Picker:
             cv2.setMouseCallback(WINDOW, self.on_mouse)
         except cv2.error as e:
             sys.exit(
-                "Khong mo duoc cua so OpenCV (co the dang dung ban headless hoac khong co man hinh).\\n"
+                "Khong mo duoc cua so OpenCV (co the dang dung ban headless hoac khong co man hinh).\n"
                 "Cai ban GUI: pip uninstall -y opencv-python opencv-python-headless "
-                "&& pip install opencv-python\\n"
+                "&& pip install opencv-python\n"
                 f"Chi tiet: {e}"
             )
         while self.idx < len(self.steps):
