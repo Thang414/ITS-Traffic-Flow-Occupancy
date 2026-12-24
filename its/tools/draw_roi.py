@@ -51,8 +51,8 @@ def make_steps(n_lines: int = 1, n_loops: int = 2, base: dict | None = None) -> 
         for i in range(1, n_lines + 1)
     ]
     steps += [
-        Step(f"lan{i}", f"Vong tu {name}", "loop", 3, (255, 128, 0))
-        for i, name in enumerate(loop_ids(n_loops, base), 1)
+        Step(name, f"Vong tu {name}", "loop", 3, (255, 128, 0))
+        for name in loop_ids(n_loops, base)
     ]
     return steps
 
@@ -69,10 +69,10 @@ def build_config(
         for s in steps
         if s.group == "line"
     ]
-    loop_steps = [s for s in steps if s.group == "loop"]
     cfg["loops"] = [
-        {"id": name, "polygon": shapes[s.id]}
-        for s, name in zip(loop_steps, loop_ids(len(loop_steps), base), strict=True)
+        {"id": s.id, "polygon": shapes[s.id]}
+        for s in steps
+        if s.group == "loop"
     ]
     return cfg
 
@@ -182,9 +182,9 @@ class Picker:
             cv2.setMouseCallback(WINDOW, self.on_mouse)
         except cv2.error as e:
             sys.exit(
-                "Khong mo duoc cua so OpenCV (co the dang dung ban headless hoac khong co man hinh).\n"
+                "Khong mo duoc cua so OpenCV (co the dang dung ban headless hoac khong co man hinh).\\n"
                 "Cai ban GUI: pip uninstall -y opencv-python opencv-python-headless "
-                "&& pip install opencv-python\n"
+                "&& pip install opencv-python\\n"
                 f"Chi tiet: {e}"
             )
         while self.idx < len(self.steps):
@@ -237,7 +237,7 @@ def main() -> None:
 
     cfg = build_config(args.video, shapes, steps, base)
     try:
-        parse_config(cfg)  # kiem tra bang chinh bo doc cua pipeline
+        parse_config(cfg)
     except ConfigError as e:
         sys.exit(f"Config khong hop le: {e}")
 
