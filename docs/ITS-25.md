@@ -1,19 +1,21 @@
 # Báo cáo đo tốc độ và chọn kích thước mô hình YOLO11 (ITS-25)
 
-Tài liệu này tổng hợp kết quả đo tốc độ thực tế (`FPS`, độ trễ `mean` / `p95`), số lượng phát hiện trung bình theo 4 lớp phương tiện và đánh giá chất lượng trực quan bằng mắt trên 4 mô hình (`yolo11n`, `yolo11s`, `yolo11m` pretrained COCO và `yolo11n_vn_best` fine-tune của dự án) để chốt kích thước mô hình mặc định.
+Tài liệu này tổng hợp kết quả đo tốc độ thực tế (`FPS`, độ trễ `mean` / `p95`), số lượng phát hiện trung bình theo 4 lớp phương tiện và đánh giá chất lượng trực quan bằng mắt trên **cả 2 môi trường (CPU máy cá nhân và Google Colab Tesla T4 GPU)** cho 4 mô hình (`yolo11n`, `yolo11s`, `yolo11m` pretrained COCO và `yolo11n_vn_best` fine-tune của dự án) để chốt kích thước mô hình mặc định.
 
 ## 1. Thiết lập thực nghiệm
 
 - Clip đo chuẩn: `data/clips/cctv_dl_dinhtienhoang.mp4` (`1280×720`, `30 fps`, camera góc nghiêng cố định tại giao lộ Đinh Tiên Hoàng – Nguyễn Tất Thành).
 - Tham số suy luận đồng nhất cho cả 4 mô hình: `imgsz = 640`, `conf = 0.3`, `iou = 0.5`.
-- Giao thức đo: bỏ qua `10` frame làm nóng (`warmup_frames = 10`), đo liên tiếp `100` frame kế tiếp (`measured_frames = 100`) trên cả 2 chế độ:
+- Giao thức đo trên cả 2 chế độ:
   - `detect`: chỉ gọi `its.inference.detector.Detector.__call__`.
   - `track`: gọi toàn bộ `its.inference.tracking.track` (`Detector` + `ByteTrack`).
-- Phần cứng đã đo thực tế: **CPU `12th Gen Intel(R) Core(TM) i5-12450H`** (8 nhân / 12 luồng, không có GPU NVIDIA rời).
-- Phiên bản thư viện: `ultralytics==8.4.231`, `torch==2.16.0+cpu`, `supervision==0.33.1`.
-- Dữ liệu gốc đầy đủ (8 dòng = 4 model × 2 chế độ) lưu trong repo tại [`data/metadata/model_size_benchmark.csv`](../data/metadata/model_size_benchmark.csv). Ảnh lưới đối chiếu 2×2 lưu cục bộ tại `outputs/its25_benchmark/compare_frame_150.png` và `compare_frame_900.png` (không commit `*.png` theo `.gitignore`).
+  - **CPU (`12th Gen Intel(R) Core(TM) i5-12450H`, 8 nhân / 12 luồng):** `warmup_frames = 10`, `measured_frames = 100` (`ultralytics==8.4.231`, `torch==2.16.0+cpu`, `supervision==0.33.1`).
+  - **Colab GPU (`Tesla T4`):** `warmup_frames = 10`, `measured_frames = 300`, đồng bộ `torch.cuda.synchronize()` quanh mỗi bước đo (`notebooks/benchmark_speed.ipynb`).
+- Dữ liệu gốc đầy đủ (16 dòng = 2 thiết bị × 4 model × 2 chế độ) lưu trong repo tại [`data/metadata/model_size_benchmark.csv`](../data/metadata/model_size_benchmark.csv). Ảnh lưới đối chiếu 2×2 lưu tại `outputs/its25_benchmark/` cục bộ và trên Drive `ITS_Data/outputs/its25_benchmark/` (không commit `*.png` theo `.gitignore`).
 
-## 2. Kết quả tốc độ và số phát hiện trung bình trên CPU
+## 2. Kết quả tốc độ và số phát hiện trung bình
+
+### 2.1. Trên CPU (`Intel Core i5-12450H`, 100 frame)
 
 | Chế độ | Mô hình | Dung lượng (MB) | FPS | Latency mean (ms) | Latency p95 (ms) | Tổng det/frame | `motorcycle` | `car` | `bus` | `truck` |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -26,11 +28,38 @@ Tài liệu này tổng hợp kết quả đo tốc độ thực tế (`FPS`, đ
 | `track` | `yolo11m` (COCO) | 38,80 | 1,04 | 959,25 | 1.347,04 | 19,04 | 7,63 | 11,16 | 0,00 | 0,25 |
 | `track` | **`yolo11n_vn_best`** | **5,23** | **5,13** | **194,84** | **258,19** | 15,52 | **7,66** | 6,92 | **0,33** | **0,61** |
 
+### 2.2. Trên Google Colab GPU (`Tesla T4`, 300 frame)
+
+| Chế độ | Mô hình | Dung lượng (MB) | FPS | Latency mean (ms) | Latency p95 (ms) | Tổng det/frame | `motorcycle` | `car` | `bus` | `truck` |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `detect` | `yolo11n` (COCO) | 5,35 | 64,39 | 15,53 | 22,32 | 11,89 | 2,44 | 9,43 | 0,00 | 0,02 |
+| `detect` | `yolo11s` (COCO) | 18,42 | 77,03 | 12,98 | 16,53 | 18,55 | 5,26 | 13,18 | 0,00 | 0,11 |
+| `detect` | `yolo11m` (COCO) | 38,80 | 56,90 | 17,58 | 24,60 | 21,26 | 7,18 | 13,48 | 0,00 | 0,61 |
+| `detect` | **`yolo11n_vn_best`** | **5,23** | **64,67** | **15,46** | **22,14** | 15,08 | **7,52** | 7,08 | **0,15** | **0,34** |
+| `track` | `yolo11n` (COCO) | 5,35 | 64,99 | 15,39 | 19,46 | 11,35 | 2,20 | 9,13 | 0,00 | 0,01 |
+| `track` | `yolo11s` (COCO) | 18,42 | 47,05 | 21,25 | 30,49 | 17,84 | 4,91 | 12,85 | 0,00 | 0,08 |
+| `track` | `yolo11m` (COCO) | 38,80 | 47,96 | 20,85 | 28,64 | 20,62 | 6,82 | 13,24 | 0,00 | 0,57 |
+| `track` | **`yolo11n_vn_best`** | **5,23** | **51,08** | **19,58** | **27,94** | 14,58 | **7,26** | 6,90 | **0,14** | **0,28** |
+
+### 2.3. So sánh tăng tốc Tesla T4 GPU so với CPU
+
+| Chế độ | Mô hình | CPU FPS | T4 GPU FPS | Tăng tốc (GPU/CPU) |
+|---|---|---:|---:|---:|
+| `detect` | `yolo11n` | 12,24 | 64,39 | **5,26×** |
+| `detect` | `yolo11s` | 13,20 | 77,03 | **5,84×** |
+| `detect` | `yolo11m` | 1,44 | 56,90 | **39,51×** |
+| `detect` | `yolo11n_vn_best` | 19,83 | 64,67 | **3,26×** |
+| `track` | `yolo11n` | 4,59 | 64,99 | **14,16×** |
+| `track` | `yolo11s` | 2,10 | 47,05 | **22,40×** |
+| `track` | `yolo11m` | 1,04 | 47,96 | **46,12×** |
+| `track` | `yolo11n_vn_best` | 5,13 | 51,08 | **9,96×** |
+
 Nhận xét số liệu:
 
-- **Tốc độ đường ống thực tế (`track` có ByteTrack):** phân bậc đơn điệu và rất rõ. `yolo11n_vn_best` nhanh nhất (**5,13 FPS**, 194,84 ms/frame), nhanh gấp **2,44×** `yolo11s` (2,10 FPS) và **4,93×** `yolo11m` (1,04 FPS). Bản `yolo11n` COCO đạt 4,59 FPS (nhanh gấp 2,19× `11s` và 4,41× `11m`).
-- **Biến động ở chế độ `detect`:** riêng lượt chạy `detect` đầu tiên trên CPU lai P-core/E-core (`i5-12450H`), `yolo11n` gặp spike độ trễ (`p95 = 193,57 ms`) nên trung bình tạm thấp hơn `yolo11s` (12,24 vs 13,20 FPS). Khi chạy `track` ổn định hơn và khi so dung lượng/chi phí tính toán, `yolo11n` vẫn nhẹ và nhanh hơn rõ rệt.
-- **Lợi thế vượt trội của fine-tune trên `yolo11n`:** dù chỉ nặng **5,23 MB**, `yolo11n_vn_best` phát hiện trung bình **7,66–7,91 xe máy/frame**, gấp **> 2,2×** `yolo11n` gốc (3,21–3,46) và **ngang ngửa `yolo11m` COCO** (7,63–8,02). Ngoài ra chỉ có `yolo11n_vn_best` nhận được lớp `bus` trong đoạn đo này (0,33–0,36 xe/frame).
+- **Trên CPU (`track` thực tế):** tốc độ phân bậc đơn điệu rất rõ. `yolo11n_vn_best` nhanh nhất (**5,13 FPS**), gấp **2,44×** `yolo11s` (2,10 FPS) và **4,93×** `yolo11m` (1,04 FPS).
+- **Trên Colab Tesla T4 (`track` thực tế):** cả 4 mô hình đều vượt xa thời gian thực (`30 FPS`); trong đó `yolo11n` (`64,99 FPS`) và `yolo11n_vn_best` (`51,08 FPS`, gấp **1,70×** realtime) dẫn đầu, nhanh hơn `yolo11s` (`47,05 FPS`) và `yolo11m` (`47,96 FPS`). Do `imgsz = 640` đã rất nhẹ trên T4 nên phần lớn thời gian nằm ở hậu xử lý/ByteTrack (càng nhiều box càng tốn thêm chi phí ghép track) và đọc khung hình, khiến chênh lệch giữa `n/s/m` hẹp hơn nhiều so với trên CPU.
+- **Biến động nhẹ ở chế độ `detect`:** ở cả CPU (`i5-12450H`, lõi lai P/E-core có spike `p95 = 193,57 ms` cho `11n`) lẫn T4 (`yolo11s` `detect` `77,03 FPS` do GPU boost/ít nghẽn host CPU hơn tại `batch=1`), thứ tự `detect` đơn lẻ có dao động nhẹ; chế độ `track` (đường ống thực tế có ByteTrack) phản ánh sát hơn trải nghiệm chạy thật.
+- **Lợi thế vượt trội của fine-tune trên `yolo11n`:** dù chỉ nặng **5,23 MB**, `yolo11n_vn_best` đạt số lượng xe máy trung bình **cao nhất trong cả 4 mô hình** trên tập 300 frame T4 (**7,26 xe máy/frame** ở `track`, **7,52** ở `detect`), gấp **> 3×** `yolo11n` COCO (`2,20`–`2,44`) và **vượt cả `yolo11m` COCO** (`6,82`–`7,18`). Ngoài ra chỉ có `yolo11n_vn_best` nhận được lớp `bus` trong đoạn đo này (`0,14`–`0,36` xe/frame).
 
 ## 3. Đánh giá chất lượng nhìn bằng mắt
 
@@ -47,19 +76,18 @@ Nhận xét số liệu:
   - `yolo11m` (`total=21`, `mc=10, car=10, trk=1`): tách khá tốt các xe máy nhỏ phía trên và rìa trái.
   - `yolo11n_vn_best` (`total=19`, `mc=12, car=6, trk=1`): **bắt được nhiều xe máy nhất trong cả 4 mô hình (`mc=12`, gấp 2,4× `yolo11n` gốc và hơn cả `yolo11m`)**, giữ chuẩn ô tô đỏ gần camera và xe múc công trình (`trk`). Điểm yếu còn lại là một số ô tô nhỏ ở rất xa sát mép trên bị bỏ sót.
 
-## 4. Lưu ý về `imgsz = 1280` trong config clip & đo bổ sung trên Colab T4 GPU
+## 4. Lưu ý về `imgsz = 1280` trong config clip
 
-- **Ảnh hưởng của `imgsz`:** file `configs/clips/cctv_dl_dinhtienhoang.json` hiện đặt `imgsz = 1280` (gấp đôi `imgsz = 640` dùng khi train `yolo11n_vn_best.pt` ở `ITS-37`). Khi thử sơ bộ ở `imgsz = 1280` trên CPU trước khi chốt cấu hình đo chuẩn `640`, tốc độ giảm rất mạnh: `yolo11n` detect chỉ còn **7,01 FPS** (tăng ~2,1× số box xa, `avg_det=25,36`), `yolo11s` detect tụt xuống **1,95 FPS**, và `yolo11m` vượt quá 3 phút cho 100 frame. Vì vậy benchmark chuẩn được giữ đồng nhất tại **`imgsz = 640`** để khớp với `ModelCfg.imgsz`, `ITS-37` và `notebooks/benchmark_speed.ipynb`. Đánh đổi giữa tăng `imgsz` cho xe máy nhỏ và tốc độ xử lý sẽ được khảo sát có kiểm soát ở **ITS-39** và tối ưu ở **ITS-64**.
-- **Đo bổ sung trên Colab T4 GPU:** máy phát triển cục bộ không có GPU NVIDIA nên báo cáo này **chỉ ghi nhận số liệu CPU đo thực tế, không ước lượng giả số GPU**. Để bổ sung các dòng `device = cuda` vào đúng file `data/metadata/model_size_benchmark.csv`, chạy notebook [`notebooks/benchmark_speed.ipynb`](../notebooks/benchmark_speed.ipynb) trên Google Colab (chọn runtime **T4 GPU**, gắn lối tắt `ITS_Data` vào Drive); hàm `merge_benchmark_csv` sẽ giữ nguyên các dòng `cpu` và gộp thêm các dòng `cuda`.
+File `configs/clips/cctv_dl_dinhtienhoang.json` hiện đặt `imgsz = 1280` (gấp đôi `imgsz = 640` dùng khi train `yolo11n_vn_best.pt` ở `ITS-37`). Khi thử sơ bộ ở `imgsz = 1280` trên CPU trước khi chốt cấu hình đo chuẩn `640`, tốc độ giảm rất mạnh: `yolo11n` detect chỉ còn **7,01 FPS** (tăng ~2,1× số box xa, `avg_det=25,36`), `yolo11s` detect tụt xuống **1,95 FPS**, và `yolo11m` vượt quá 3 phút cho 100 frame. Vì vậy benchmark chuẩn được giữ đồng nhất tại **`imgsz = 640`** để khớp với `ModelCfg.imgsz`, `ITS-37` và `notebooks/benchmark_speed.ipynb`. Đánh đổi giữa tăng `imgsz` cho xe máy nhỏ và tốc độ xử lý sẽ được khảo sát có kiểm soát ở **ITS-39** và tối ưu ở **ITS-64**.
 
 ## 5. Quyết định chọn mô hình mặc định
 
 - **Chọn kích thước mặc định: `yolo11n`** (ưu tiên trọng số fine-tune `models/yolo11n_vn_best.pt`, dung lượng **5,23 MB**).
-- Lý do định lượng:
-  1. **Nhanh nhất ở pipeline thực tế (`track`):** đạt `5,13 FPS` trên CPU (`194,84 ms/frame`), nhanh hơn `yolo11s` **2,44×** và `yolo11m` **4,93×**, phù hợp cả máy không có GPU lẫn triển khai dashboard demo.
-  2. **Chất lượng nhận xe máy rất cao:** trung bình `7,66 xe máy/frame` (frame 900 đạt `12`), ngang/vượt `yolo11m` COCO (`7,63`, frame 900 đạt `10`) và gấp > 2,2× `yolo11n` gốc (`3,21`).
-  3. **Gọn nhẹ & khớp checkpoint hiện có:** `5,23 MB` (bằng ~1/4 `yolo11s` và ~1/7 `yolo11m`), đồng bộ trực tiếp với checkpoint đã train ở `ITS-37` và chấm tập test ở `ITS-38`.
-- **Phương án dự phòng:** khi chạy trên máy có GPU rời (T4/RTX) và cần tăng khả năng bắt ô tô rất xa ở vùng ngoài trung tâm, có thể thử fine-tune `yolo11s` hoặc tăng `imgsz` trong `ITS-39` / `ITS-64`.
+- Lý do định lượng trên cả CPU lẫn Colab GPU:
+  1. **Nhanh ở cả hai môi trường (`track`):** **5,13 FPS** trên CPU (nhanh hơn `yolo11s` **2,44×**, `yolo11m` **4,93×**) và **51,08 FPS** trên Tesla T4 GPU (**1,70×** realtime video 30 fps, vẫn nhanh hơn `11s` và `11m`).
+  2. **Chất lượng nhận xe máy cao nhất:** trung bình `7,26`–`7,66 xe máy/frame` (frame 900 đạt `12`), vượt cả `yolo11m` COCO (`6,82`–`7,63`) và gấp `2,4`–`3,3×` `yolo11n` gốc (`2,20`–`3,21`).
+  3. **Gọn nhẹ & đồng bộ dự án:** `5,23 MB` (chỉ ~1/4 `yolo11s` và ~1/7 `yolo11m`), khớp trực tiếp checkpoint đã fine-tune ở `ITS-37` và đánh giá tập test ở `ITS-38`.
+- **Phương án dự phòng:** trên máy có GPU (T4/RTX), có thể thử fine-tune `yolo11s` hoặc tăng `imgsz` trong **ITS-39** / **ITS-64** nếu mục tiêu ưu tiên tăng phát hiện ô tô rất xa (mà vẫn chấp nhận giảm tốc nhẹ).
 
 ## 6. Lệnh tái lập
 
@@ -75,3 +103,5 @@ python -m its.evaluation.benchmark_speed `
   --out data/metadata/model_size_benchmark.csv `
   --visual-frames 150 900 --visual-dir outputs/its25_benchmark
 ```
+
+Trên Google Colab (T4 GPU): mở [`notebooks/benchmark_speed.ipynb`](../notebooks/benchmark_speed.ipynb) → chọn **Runtime → T4 GPU → Run all** (gộp dòng `cuda` vào chung `data/metadata/model_size_benchmark.csv`, giữ nguyên các dòng `cpu`).
