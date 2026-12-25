@@ -1,0 +1,5 @@
+window_start_s,line_id,direction,motorcycle,car,bus,truck,counter
+0,L1,in,11,5,1,1,phattai-gif
+0,L1,out,13,4,0,0,phattai-gif
+60,L1,in,11,3,0,1,phattai-gif
+60,L1,out,8,1,0,0,phattai-gif

@@ -1,0 +1,9 @@
+device,hardware,mode,model,imgsz,clip,warmup_frames,measured_frames,fps,latency_mean_ms,latency_p95_ms,avg_det_per_frame,avg_motorcycle,avg_car,avg_bus,avg_truck
+cpu,12th Gen Intel(R) Core(TM) i5-12450H,detect,yolo11n_vn_best,640,cctv_dl_dinhtienhoang,10,60,21.8,45.88,98.66,16.93,8.97,6.38,0.6,0.98
+cpu,12th Gen Intel(R) Core(TM) i5-12450H,detect,yolo11n_vn_best,960,cctv_dl_dinhtienhoang,10,60,15.91,62.83,69.06,23.15,12.43,8.3,0.05,2.37
+cpu,12th Gen Intel(R) Core(TM) i5-12450H,track,yolo11n_vn_best,640,cctv_dl_dinhtienhoang,10,60,26.53,37.69,42.84,16.3,8.63,6.17,0.55,0.95
+cpu,12th Gen Intel(R) Core(TM) i5-12450H,track,yolo11n_vn_best,960,cctv_dl_dinhtienhoang,10,60,15.71,63.67,67.97,22.37,11.98,8.05,0.02,2.32
+cuda,Tesla T4,detect,yolo11n_vn_best,640,cctv_dl_dinhtienhoang,10,300,60.8,16.45,25.61,15.08,7.52,7.08,0.15,0.34
+cuda,Tesla T4,detect,yolo11n_vn_best,960,cctv_dl_dinhtienhoang,10,300,65.51,15.27,18.13,21.89,10.22,9.99,0.33,1.35
+cuda,Tesla T4,track,yolo11n_vn_best,640,cctv_dl_dinhtienhoang,10,300,47.1,21.23,31.09,14.58,7.26,6.9,0.14,0.28
+cuda,Tesla T4,track,yolo11n_vn_best,960,cctv_dl_dinhtienhoang,10,300,53.13,18.82,23.37,21.23,9.86,9.77,0.28,1.32

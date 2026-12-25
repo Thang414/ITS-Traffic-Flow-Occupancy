@@ -1,0 +1,17 @@
+device,hardware,mode,model,weights_mb,clip,imgsz,warmup_frames,measured_frames,fps,latency_mean_ms,latency_p95_ms,avg_det_per_frame,avg_motorcycle,avg_car,avg_bus,avg_truck
+cpu,12th Gen Intel(R) Core(TM) i5-12450H,detect,yolo11m,38.8,cctv_dl_dinhtienhoang,640,10,100,1.44,694.78,1213.64,19.66,8.02,11.38,0.0,0.26
+cpu,12th Gen Intel(R) Core(TM) i5-12450H,detect,yolo11n,5.35,cctv_dl_dinhtienhoang,640,10,100,12.24,81.68,193.57,12.22,3.46,8.73,0.0,0.03
+cpu,12th Gen Intel(R) Core(TM) i5-12450H,detect,yolo11n_vn_best,5.23,cctv_dl_dinhtienhoang,640,10,100,19.83,50.44,198.66,16.07,7.91,7.11,0.36,0.69
+cpu,12th Gen Intel(R) Core(TM) i5-12450H,detect,yolo11s,18.42,cctv_dl_dinhtienhoang,640,10,100,13.2,75.75,82.16,17.52,6.63,10.75,0.0,0.14
+cpu,12th Gen Intel(R) Core(TM) i5-12450H,track,yolo11m,38.8,cctv_dl_dinhtienhoang,640,10,100,1.04,959.25,1347.04,19.04,7.63,11.16,0.0,0.25
+cpu,12th Gen Intel(R) Core(TM) i5-12450H,track,yolo11n,5.35,cctv_dl_dinhtienhoang,640,10,100,4.59,217.7,298.16,11.65,3.21,8.43,0.0,0.01
+cpu,12th Gen Intel(R) Core(TM) i5-12450H,track,yolo11n_vn_best,5.23,cctv_dl_dinhtienhoang,640,10,100,5.13,194.84,258.19,15.52,7.66,6.92,0.33,0.61
+cpu,12th Gen Intel(R) Core(TM) i5-12450H,track,yolo11s,18.42,cctv_dl_dinhtienhoang,640,10,100,2.1,475.31,582.88,16.71,6.2,10.41,0.0,0.1
+cuda,Tesla T4,detect,yolo11m,38.8,cctv_dl_dinhtienhoang,640,10,300,56.9,17.58,24.6,21.26,7.18,13.48,0.0,0.61
+cuda,Tesla T4,detect,yolo11n,5.35,cctv_dl_dinhtienhoang,640,10,300,64.39,15.53,22.32,11.89,2.44,9.43,0.0,0.02
+cuda,Tesla T4,detect,yolo11n_vn_best,5.23,cctv_dl_dinhtienhoang,640,10,300,64.67,15.46,22.14,15.08,7.52,7.08,0.15,0.34
+cuda,Tesla T4,detect,yolo11s,18.42,cctv_dl_dinhtienhoang,640,10,300,77.03,12.98,16.53,18.55,5.26,13.18,0.0,0.11
+cuda,Tesla T4,track,yolo11m,38.8,cctv_dl_dinhtienhoang,640,10,300,47.96,20.85,28.64,20.62,6.82,13.24,0.0,0.57
+cuda,Tesla T4,track,yolo11n,5.35,cctv_dl_dinhtienhoang,640,10,300,64.99,15.39,19.46,11.35,2.2,9.13,0.0,0.01
+cuda,Tesla T4,track,yolo11n_vn_best,5.23,cctv_dl_dinhtienhoang,640,10,300,51.08,19.58,27.94,14.58,7.26,6.9,0.14,0.28
+cuda,Tesla T4,track,yolo11s,18.42,cctv_dl_dinhtienhoang,640,10,300,47.05,21.25,30.49,17.84,4.91,12.85,0.0,0.08
