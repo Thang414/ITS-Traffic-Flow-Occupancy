@@ -2,7 +2,7 @@
 
 Vạch nằm ngang y = 100, kẻ trái -> phải từ x = 0 đến x = 200. Neo đếm là điểm giữa đáy bbox.
 Quy ước (data/README.md): xe đi xuống, lại gần camera = "out"; đi lên = "in".
-ITS-27 thêm: mỗi track_id được đếm tối đa 1 lần trên mỗi vạch, kể cả khi đáy bbox rung qua lại
+ITS-27 thêm: mỗi track_id được đếm tối đa 1 lần mỗi hướng trên mỗi vạch, kể cả khi đáy bbox rung qua lại
 quanh vạch hay track mất vài frame rồi hiện lại cùng id.
 
 """
@@ -96,10 +96,10 @@ def test_rung_quanh_vach_chi_dem_1_lan():
     assert [e.direction for e in ev] == ["out"]
 
 
-def test_quay_dau_van_chi_dem_1_lan():
-    # qua hẳn vạch rồi quay lại: vẫn là 1 xe trên vạch này
-    ev = run(path(21, "motorcycle", 100, DOWN + UP))
-    assert len(ev) == 1 and ev[0].direction == "out"
+def test_quay_dau_moi_huong_mot_lan():
+    # Đi xuống, quay lại rồi đi xuống lần nữa.
+    ev = run(path(21, "motorcycle", 100, DOWN + UP + DOWN))
+    assert [e.direction for e in ev] == ["out", "in"]
 
 
 def test_mat_track_vai_frame_roi_hien_lai_cung_id():
@@ -127,3 +127,74 @@ def test_jump_across_extension():
 
 def test_unconfirmed_track_crossing():
     assert not run(path(-1, "car", 80, DOWN))
+
+
+def test_switch_during_crossing():
+    frames = path(1, "car", 60, [85, 90, 95]) + [det()] + path(2, "car", 60, [105, 110])
+    assert [(e.track_id, e.direction) for e in run(frames)] == [(2, "out")]
+
+
+def test_switch_in_dead_band():
+    frames = path(1, "car", 60, [90, 95]) + path(2, "car", 60, [100, 105])
+    assert [e.direction for e in run(frames)] == ["out"]
+
+
+def test_switch_after_crossing_preserves_history():
+    frames = path(1, "car", 60, [90, 95, 105]) + path(2, "car", 60, [115, 90, 110])
+    assert [e.direction for e in run(frames)] == ["out", "in"]
+
+
+def test_close_parallel_vehicles_stay_separate():
+    frames = [det((1, "car", 60, y), (2, "car", 62, y)) for y in DOWN]
+    assert {e.track_id for e in run(frames)} == {1, 2}
+
+
+def test_ambiguous_switch_never_picks_by_order():
+    before = [det((1, "car", 60, y), (2, "car", 62, y)) for y in (85, 95)]
+    assert not run(before + [det((3, "car", 61, 105))])
+    after = det((2, "car", 60, 105), (3, "car", 62, 105))
+    assert not run(path(1, "car", 61, [85, 95]) + [after])
+
+
+@pytest.mark.parametrize("cls,x", [("bus", 60), ("car", 90)])
+def test_no_switch_wrong_class_or_position(cls, x):
+    assert not run(path(1, "car", 60, [85, 95]) + [det((2, cls, x, 105))])
+
+
+def test_no_switch_after_long_gap():
+    assert not run(path(1, "car", 60, [93, 95]) + [det()] * 6 + [det((2, "car", 60, 109))])
+
+
+def test_return_jitter_not_a_turn():
+    assert [e.direction for e in run(path(1, "car", 60, [80, 110, 97, 105, 96, 115]))] == ["out"]
+
+
+def test_repeat_after_tracking_gap():
+    frames = path(1, "car", 60, [80, 110]) + [det()] * 40 + path(1, "car", 60, [80, 115])
+    assert len(run(frames)) == 1
+
+
+def test_occluded_lower_box_does_not_create_two_crossings():
+    frames = path(1, "motorcycle", 60, [120, 121, 91, 119, 126])
+    for d in frames:
+        d.xyxy[0, 1] = 20
+    assert not run(frames)
+
+
+def test_crossing_confirmed_after_occlusion():
+    frames = path(1, "motorcycle", 60, [120, 121, 91, 80])
+    for d in frames[:3]:
+        d.xyxy[0, 1] = 20
+    frames[3].xyxy[0, 1] = 0
+    assert [(e.direction, e.frame) for e in run(frames)] == [("in", 3)]
+
+
+def test_stationary_id_jumps_at_cut():
+    assert not run(path(15, "car", 80, [95, 95, 95, 130, 135]))
+
+
+def test_large_vehicle_box_fluctuation_is_not_a_turn():
+    frames = path(88, "truck", 60, [160, 110, 95, 65, 135, 90, 60])
+    for d in frames:
+        d.xyxy[0, 1] = -160
+    assert [e.direction for e in run(frames)] == ["in"]

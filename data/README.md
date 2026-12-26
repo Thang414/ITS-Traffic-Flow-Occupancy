@@ -121,7 +121,7 @@ Mỗi clip đo một nhánh gần camera trên ảnh 1280×720. Dùng clip gốc
 | Phan Huy Chú | 150–1000 | 430 | 480–570 |
 | Y Moan | 180–1200 | 340 | 360–440 |
 
-- ROI giới hạn vùng xét. Chỉ đếm khi điểm giữa cạnh đáy khung bao xe chuyển từ bên này sang bên kia **trong đoạn L1**. Bỏ qua xe chỉ chạm rồi lùi, xe đi ngoài hai đầu vạch và xe đã ở bên kia khi bắt đầu clip. Mỗi xe tối đa một lần trên L1.
+- ROI giới hạn vùng xét. Chỉ đếm khi điểm giữa cạnh đáy khung bao xe chuyển từ bên này sang bên kia **trong đoạn L1**. Bỏ qua xe chỉ chạm rồi lùi, xe đi ngoài hai đầu vạch và xe đã ở bên kia khi bắt đầu clip. Mỗi xe tối đa một lần **mỗi hướng** trên L1 trong đoạn quan sát, không đặt lại khi đổi phút. Xe thực sự quay đầu và vượt lại được tính thêm một lượt hướng ngược. Ví dụ OUT → IN → OUT chỉ ghi OUT và IN. Bỏ qua dao động khi xe dừng sát vạch.
 - Hướng: **`out` = xe đi xuống, lại gần camera**; **`in` = xe đi lên, ra xa camera** (vạch các clip đều kẻ từ trái sang phải; quy ước của `sv.LineZone`).
 - Lớp: `motorcycle` xe máy, `car` ô tô con/bán tải, `bus` xe buýt/xe khách, `truck` xe tải. Không đếm xe đạp, xe ba gác, người đi bộ.
 - Mỗi phút (0–60 s, 60–120 s, ...) một dòng cho mỗi hướng. Xe đang qua vạch đúng lúc đổi phút tính vào phút có khung bánh xe chạm vạch.
